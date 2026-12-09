@@ -53,7 +53,7 @@ FIGCAP = {
 if (PARTS / 'figcaps.json').exists():                                  # captions of the frame being built
     FIGCAP.update(json.loads((PARTS / 'figcaps.json').read_text(encoding='utf-8')))
 # words not for a paper: process words, and the AI vocabulary the author banned on 15 October 2026 (CLAUDE.md, writing rules)
-BANNED = re.compile(r'\b(PhD|supervisors?|proposal|draft|evidence sheets?|sheets?|Claude Code|TODO|located_via|delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|furthermore|moreover|in conclusion)\b', re.I)
+BANNED = re.compile(r'\b(PhD|supervisors?|proposal|draft|evidence sheets?|sheets?|Claude Code|TODO|located_via|delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|in conclusion)\b', re.I)
 NUM = re.compile(r'(?<![A-Za-z0-9])\d+(?:[.,]\d+)*')
 problems = []
 sys.path.insert(0, str(pathlib.Path(__file__).parent))

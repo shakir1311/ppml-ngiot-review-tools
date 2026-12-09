@@ -2,13 +2,14 @@
 """Scan the prose of a built version of the PPML review for the writing rules of 15 October 2026 (CLAUDE.md): banned words;
 preambles ("In this section", "This section"); contrastive pivots ("not X, but Y", "it is not X, it is Y"); rhetorical
 questions followed by an instruction; three sentences in a row of about the same length (within 15%); groups of three
-single words joined "A, B and C". Tables, captions, headings, references and the front matter are left out. Each line
+single words joined "A, B and C"; "moreover", "furthermore" and "in addition" above about two per 1,000 words (allowed
+since 9 December 2026, used sparingly). Tables, captions, headings, references and the front matter are left out. Each line
 printed names the section and quotes our own sentence. Usage: python3 scripts/paper_ppml/style_check.py <version>
 """
 import pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 B = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / 'build'
-BANNED = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|furthermore|moreover|in conclusion)\b', re.I)
+BANNED = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|in conclusion)\b', re.I)
 PIVOT = re.compile(r"\b(it is|this is|that is|it's|that's) not [^.;]{2,60}?,? (it is|it's|but)\b|\bnot (only|just|merely) [^.;]{2,60}?,? but (also )?\b", re.I)
 PREAMBLE = re.compile(r'^(In this (section|paper|article|review)|This (section|paper|article) (will|describes|presents|discusses))', re.I)
 TRIAD = re.compile(r'\b(\w+), (\w+),? and (\w+)\b')
@@ -40,6 +41,12 @@ def main(v):
             a, b, c = L[i:i + 3]
             if min(a, b, c) >= 6 and max(a, b, c) <= 1.15 * min(a, b, c):
                 out.append((sec, 'three sentences of about the same length', f'{a}/{b}/{c} words', sents[i][:80] + ' …'))
+    # connectives allowed since 9 December 2026, used sparingly as in Dr Rathore's papers (at most about two per 1,000 words)
+    prose = ' '.join(p for p in body.split('\n\n') if p.strip() and not p.lstrip().startswith(('|', 'Table:', '![', '#')))
+    words = len(prose.split()) or 1
+    n_add = len(re.findall(r'\b(moreover|furthermore|in addition)\b', prose, re.I))
+    if 1000 * n_add / words > 2:
+        out.append(('whole paper', 'additive connectives above two per 1,000 words', f'{n_add} in {words} words', 'moreover / furthermore / in addition'))
     for sec, kind, hit, x in out:
         print(f'[{kind}] {sec[:38]:38} | {hit[:40]:40} | {x[:140]}')
     print(f'{len(out)} finding(s)')

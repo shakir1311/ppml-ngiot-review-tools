@@ -16,7 +16,7 @@ import build as BLD
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / os.environ.get('INSTALL_SRC', 'search-ppml/evidence/style-v71/out')   # INSTALL_SRC=search-ppml/evidence/style-v81/out: the reworded paragraphs of a later version (the others keep the paragraphs of PPML_STUDIES)
 DEST = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / os.environ.get('INSTALL_DEST', 'studies-v71')   # INSTALL_DEST=studies-v72 for the next version
-BANNED = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|furthermore|moreover|in conclusion)\b', re.I)
+BANNED = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|in conclusion)\b', re.I)
 JUDGE = re.compile(r'\b(claims?|claimed|not tested|fails?|failed|merely|weak|poor|in name|neglect\w*|ignores?|sheet|reader|PhD|draft)\b'
                    r'|\b(?:the|its|their|our|a)\s+records?\b(?!\s+(?:on|to|of)\b)', re.I)   # "the record shows", not "providers record data"
 MARK = re.compile(r'⟦([^⟧]+)⟧')

@@ -35,7 +35,7 @@ TELLS = [
     ('5 arguing with no one', r"\bto be clear\b|\bthis is not to say\b|\bone might\b|\bit would be easy\b"),
     ('8 dash', r" — |—"),
     ('9 stacked qualifiers', r"\bcould potentially\b|\bmay possibly\b|\bmight arguably\b|\bit is also possible\b"),
-    ('12 stock AI word', r"\b(?:additionally|crucial|delve|enhance[sd]?|garner|highlight(?:s|ed|ing)?|interplay|intricate|key(?= [a-z]+(?:s|ion|ment|ty|ge)\b)|landscape|meticulous(?:ly)?|pivotal|robust|showcas\w*|tapestry|testament|underscor\w*|valuable|vibrant|align(?:s|ed)? with|bolster\w*|enduring|furthermore|moreover|notably|comprehensive|leverag\w*|seamless\w*|holistic)\b"),
+    ('12 stock AI word', r"\b(?:additionally|crucial|delve|enhance[sd]?|garner|highlight(?:s|ed|ing)?|interplay|intricate|key(?= [a-z]+(?:s|ion|ment|ty|ge)\b)|landscape|meticulous(?:ly)?|pivotal|robust|showcas\w*|tapestry|testament|underscor\w*|valuable|vibrant|align(?:s|ed)? with|bolster\w*|enduring|notably|comprehensive|leverag\w*|seamless\w*|holistic)\b"),
     ('13 inflated significance', r"\bplays? an? (?:key|crucial|pivotal|important|vital) role\b|\bsetting the stage\b|\bevolving landscape\b|\breflects a broader\b|\bmarks? a (?:shift|turning)\b"),
     ('14 vague association', r"\bassociated with\b|\bin connection with\b|\blinked to\b|\btied to\b"),
     ('15 shallow -ing phrase', r",\s(?:highlighting|underscoring|emphasi[sz]ing|ensuring|reflecting|symboli[sz]ing|contributing to|fostering|encompassing|showcasing|demonstrating)\b"),

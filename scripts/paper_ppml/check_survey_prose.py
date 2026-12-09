@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'search-ppml/evidence/surveys-v72/SECTION-II-SURVEYS.md'
 SHEETS = ROOT / 'search-ppml/evidence/sheets'
 ALLOWED_ABBR = {'FL', 'ML', 'PPML', 'IoT', 'NG-IoT', '5G', '6G', 'ZKP', 'ZKPs', 'GDPR', 'EDPB', 'II', 'III', 'S1', 'SQ1', 'SQ2', 'SQ3', 'TAB', 'FIG', 'C', 'N'}   # TAB/FIG/N/C: the build's placeholders when a parts file is checked
-BAD = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|furthermore|moreover|in conclusion|'
+BAD = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multifaceted|bolster\w*|in conclusion|'
                  r'fails?|failed|lacks?|lacking|ignor\w*|neglect\w*|merely|only|weak|poor|limited|outdated|comprehensive|thorough|seminal|'
                  r'claims?|claimed|overlook\w*|omits?|omitted|silent|absent|nothing)\b', re.I)
 MARK = re.compile(r'⟦([^⟧]+)⟧'); CITE = re.compile(r'\[@([\w-]+)\]')
