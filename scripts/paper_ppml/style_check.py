@@ -16,7 +16,7 @@ PREAMBLE = re.compile(r'^(In this (section|paper|article|review)|This (section|p
 TRIAD = re.compile(r'\b(\w+), (\w+),? and (\w+)\b')
 # conversational forms (the author's global rule of 9 December 2026: never write in a conversational style; Dr Rathore's comment
 # that the writing read as conversational rather than academic)
-CONVERSATIONAL = re.compile(r"\b(lets?|letting|hides?|hidden|hiding|has to|have to|had to|is meant to|are meant to|was meant to|take over|takes over|go(?:es)? through|one by one|actually|come together|hard to|one way is|how well|is said to|are said to|also said to|a lot|lots of|big|huge|get|gets|got|kind of|sort of|pretty|really|basically|of course|the very|cannot tell|in its own terms|point to one|paid for|rebuild\w*|vouch\w*|well ahead of)\b", re.I)
+CONVERSATIONAL = re.compile(r"\b(lets?|letting|hides?|hidden|hiding|has to|have to|had to|is meant to|are meant to|was meant to|take over|takes over|go(?:es)? through|one by one|actually|come together|hard to|one way is|how well|is said to|are said to|also said to|a lot|lots of|big|huge|get|gets|got|kind of|sort of|pretty|really|basically|of course|the very|cannot tell|in its own terms|point to one|paid for|rebuild\w*|vouch\w*|well ahead of|turns on|reads? what|read against|decides how|stands under|does not give|is not given|are not given|gives no|too heavy|rarely meet|take two directions|engage with|ran on a PC|on one PC|keeps|drops|better-resourced|does not decide|single out)\b", re.I)
 
 def main(v):
     text = (B / f'paper-V{v}.md').read_text(encoding='utf-8')
