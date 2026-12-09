@@ -992,6 +992,8 @@ def self_test(screenshot: str | None) -> int:
 def main():
     ap = argparse.ArgumentParser(description='Sheet Reviewer')
     ap.add_argument('--self-test', nargs='?', const='', metavar='SCREENSHOT.png')
+    ap.add_argument('--data', metavar='DIR', help='another list and review record (papers.json, sheet-review.json), e.g. data-szk')
+    ap.add_argument('--sheets', metavar='DIR', help='another folder of evidence sheets')
     args = ap.parse_args()
     nv.faulthandler.enable()
     sys.excepthook = nv.log_exception
@@ -1000,10 +1002,14 @@ def main():
     if args.self_test is not None:
         sys.exit(self_test(args.self_test or None))
     paths = nv.Paths(HERE)
+    if args.data:                                          # a set kept apart from the review's own (the S-ZK candidates)
+        paths.data = (HERE / args.data).resolve()
+        paths.papers, paths.status = paths.data / 'papers.json', paths.data / 'status.json'
     if not paths.papers.exists():
         QtWidgets.QMessageBox.critical(None, 'Sheet Reviewer', 'The paper list is missing. Start the app with run-review.sh.')
         sys.exit(1)
-    win = ReviewWindow(paths)
+    win = ReviewWindow(paths, sheets=(Path(args.sheets).resolve() if args.sheets else SHEETS),
+                       settings=(QtCore.QSettings('Abertay', 'SheetReviewer-' + Path(args.data).name) if args.data else None))
     log(f'Sheet Reviewer started ({len(win.studies)} studies with evidence sheets)')
     win.show()
     for sig in (signal.SIGTERM, signal.SIGINT):

@@ -6,6 +6,9 @@ sheets with the definitions the paper states (Section IV-B for the focus angles,
 Section VIII, the quality questionnaire of Section II-E), then compared cell by cell with the built table. Any
 difference is printed; nothing is changed.
 
+From V102 also the gap table (six properties per design) and the figure of the designs by the role of the blockchain, with the
+groups read from the Results' own headings and concealment as Section III-E defines it (noise alone does not qualify).
+
 Usage: python3 scripts/paper_ppml/verify_tables.py [<version>]   (with a version: only the tables and figures its parts place)
 """
 import collections
@@ -794,6 +797,9 @@ def check_years_v68():
         report('Fig years', name, [int(v) for v in vals_], [sum(1 for k in SH if want[name](k, int(y))) for y in ys])
 
 
+OTHER_CHECKED_LABEL = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity'}   # V112, presentation only
+
+
 def check_chars():
     """Table III: every cell of every design's row is the record's tags (printed by thematic.TAG_LABEL, a presentation map)"""
     LAB, EN = _D.TAG_LABEL, _D.ENABLER_SHORT
@@ -817,6 +823,9 @@ def check_chars():
                     lab(sorted(used_mech(k), key=lambda m: vals(k, 'P2', 'mechanisms').index(m))), lab(vals(k, 'P3', 'ledger')), lab(vals(k, 'P4', 'checked')), lab(vals(k, 'P5', 'tested'))]
             if key == 'chars_primary':
                 want = want[:2] + [bare(c) for c in want[3:]]
+                want[1] = ', '.join(x for x in want[1].split(', ') if x != 'communication network') or want[1]     # V112
+                if want[4] == 'other' and k in OTHER_CHECKED_LABEL:      # V112: named in Table III
+                    want[4] = OTHER_CHECKED_LABEL[k]
             report(key, k, r[1:], want)
         report(key, 'columns', head, ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'] if key == 'chars_primary'
                else ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'])
@@ -916,6 +925,62 @@ def check_fig_results():
     report('Fig sq3_checks', 'every design once', sum(sum(vs) for _, _, vs in d['series']), len(PRIM))
 
 
+# ---- V102: the gap table (Table of Section IV-G) and the designs by the role of the blockchain (figure of Section IV-B) ----------
+def groups_of_results(version=None):
+    """the three groups as the Results place the study paragraphs under "*1) ...", "*2) ...", "*3) ..." (read here, not by the generator)"""
+    parts = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / f'parts-v{version or VERSION}' / '05-results.md'
+    out, g = {}, None
+    for line in parts.read_text(encoding='utf-8').splitlines():
+        m = re.match(r'\*([123])\) ', line)
+        if m:
+            g = m.group(1); out[g] = []; continue
+        if line.startswith('#'):
+            g = None
+        if g:
+            out[g] += re.findall(r'\{\{STUDY:(\w+)\}\}', line)
+    return out
+
+
+def gap_properties(k):
+    """the six properties as Section IV-G and the table note state them"""
+    return [kept_from_aggregator(k) == 'hidden',                                   # encrypted, shares, masked, enclave; not noise
+            'none' in [str(x).strip().lower() for x in vals(k, 'P2', 'trusted')],
+            what_checked(k) == 'content' and one(k, 'P4', 'checker_sees_update') == 'no',
+            learning_attack(k),
+            one(k, 'P1', 'device_measured') == 'yes',
+            one(k, 'P6', 'code') == 'yes']
+
+
+def check_gaps():
+    head, rows = table('gaps')
+    G = groups_of_results()
+    want_rows = [(k, YEAR[k], g, gap_properties(k)) for g in sorted(G) for k in sorted(G[g], key=lambda k: (YEAR[k], k))]
+    report('gaps', 'every design once', sorted(k for k, *_ in want_rows), PRIM)
+    report('gaps', 'rows', len(rows) - 1, len(want_rows))
+    for r, (k, y, g, props) in zip(rows[:-1], want_rows):
+        _, keys = cell(r[0])
+        report('gaps', f'row {r[0]} study', keys, {k})
+        report('gaps', f'{k} year, group', (int(r[1]), r[2]), (y, g))
+        report('gaps', f'{k} properties', [c == 'Yes' for c in r[3:9]], props)
+        report('gaps', f'{k} total', int(r[9]), sum(props))
+    tot = [sum(p[i] for *_, p in want_rows) for i in range(6)]
+    report('gaps', 'All designs', [int(c) for c in rows[-1][3:9]] + [rows[-1][9]], tot + ['—'])
+
+
+def check_fig_roles():
+    d = fig('roles')
+    G = groups_of_results()
+    LAB = {'ZKP', 'HE', 'DP', 'LDP', 'SMPC', 'secret-sharing', 'TEE', 'masking-secure-aggregation', 'pseudonyms-anonymity', 'functional-encryption'}
+    for row in d['rows']:
+        ids = G[row['group']]
+        report('Fig roles', f"group {row['group']} designs", (row['designs'], sorted(row['ids'])), (len(ids), sorted(ids)))
+        report('Fig roles', f"group {row['group']} concealed", row['concealed'], sum(1 for k in ids if kept_from_aggregator(k) == 'hidden'))
+        report('Fig roles', f"group {row['group']} tested", row['tested'], sum(1 for k in ids if learning_attack(k)))
+        n = collections.Counter(m for k in ids for m in vals(k, 'P2', 'mechanisms') if m in LAB)
+        report('Fig roles', f"group {row['group']} techniques used most", [c for _, c in row['top']], sorted(n.values(), reverse=True)[:2])
+    report('Fig roles', 'every design once', sorted(k for r in d['rows'] for k in r['ids']), PRIM)
+
+
 def placed(version):
     """the tables and figures the parts of a version place ({{TAB:x}}, {{FIG:x}})"""
     parts = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / f'parts-v{version}'
@@ -928,10 +993,11 @@ def placed(version):
 if __name__ == '__main__':
     import inspect
     version = int(sys.argv[1]) if len(sys.argv) > 1 else None
+    VERSION = version or 102
     tabs, figs = placed(version) if version else (None, None)
     for f in (check_years, check_years_v68, check_angles, check_zk, check_surveys, check_fabric, check_chars, check_privacy, check_ledger, check_threats,
               check_checks, check_gap, check_qa, check_fig_threats, check_fig_trends, check_fig_survey_coverage, check_fig_numbers,
-              check_prim_cover, check_fig_prim_coverage, check_experiment, check_fig_results):
+              check_prim_cover, check_fig_prim_coverage, check_experiment, check_fig_results, check_gaps, check_fig_roles):
         src = inspect.getsource(f)
         uses_t, uses_f = set(re.findall(r"table\('(\w+)'\)", src)), set(re.findall(r"fig\('(\w+)'\)", src))
         if version and (uses_t or uses_f) and not (uses_t & tabs or uses_f & figs):

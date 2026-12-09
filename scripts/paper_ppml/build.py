@@ -12,8 +12,8 @@ Steps
  3. Replace {{N:key}} by the computed value (build/stats.json from scripts/paper_ppml/data.py); unknown keys fail.
  4. Number tables and figures in order of placement: a line holding only {{TAB:key}} / {{FIG:key}} places it; any other
     occurrence becomes "Table n" / "Fig. n".
- 4b. A block "::: takeaways" of numbered sentences (one at the end of each section, after the format of the author's model
-    paper) becomes a Key Takeaways box: a header row in the theme's accent and a pale row with the points, kept on one page.
+ 4b. No Key Takeaways boxes, in any format (the author, 2 December 2026: "we dont need key takeaways ever again in any format
+    whatsoever"): a "::: takeaways" block stops the build.
     Labels such as (SQ1), (C4) are cross-references and are never dropped as repeated abbreviations.
  5. Number citations [@a; @b] in order of first appearance (IEEE style) through refs.json; append the reference list.
  6. Refuse leftovers ({{, ⟦, [@) and words that do not belong in a paper (PhD, supervisor, draft, sheet …); every listed
@@ -92,7 +92,6 @@ EXTRA_TERMS = [('HIPAA', 'Health Insurance Portability and Accountability Act'),
 
 LABEL = re.compile(r'(?:SQ|RQ|IC|EC|QA|QS|C|G)\d+[a-g]?')
 TAKEAWAYS = re.compile(r'(?ms)^::: takeaways[ \t]*\n(.*?)\n:::[ \t]*$')
-BOX_HEAD, BOX_BODY = L.BOX['head'].upper(), L.BOX['body'].upper()     # the theme's accent and a pale tint (paper_look.BOX)
 
 
 def xml_runs(text):
@@ -103,32 +102,6 @@ def xml_runs(text):
             esc = part.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
             out.append(f'<w:r>{"<w:rPr><w:i/></w:rPr>" if i % 2 else ""}<w:t xml:space="preserve">{esc}</w:t></w:r>')
     return ''.join(out)
-
-
-def takeaways(m):
-    """a "::: takeaways" block of numbered sentences -> a Key Takeaways box at the end of a section: a header row in the
-    accent colour and a pale row with the points as bullets (one claim each; the author, 12 October 2026: "make them
-    bullet points if needed"; "line breaks between bullet points": a blank line's space after each), kept together on one page;
-    not a numbered table"""
-    items = [re.sub(r'\s+', ' ', x).strip() for x in re.split(r'(?m)^\d+\.\s+', m.group(1)) if x.strip()]
-    if not items:
-        problems.append('empty takeaways block')
-    X = L.BOX                                  # the box's measures, shared with the viewer's drawing of it
-    edge = ''.join(f'<w:{s} w:val="single" w:sz="{X["rule"]}" w:space="0" w:color="{BOX_HEAD}"/>' for s in ('top', 'left', 'bottom', 'right'))
-    row = lambda fill, paras: (f'<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="pct"/>'
-                               f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/></w:tcPr>{paras}</w:tc></w:tr>')
-    head = (f'<w:p><w:pPr><w:pStyle w:val="Compact"/><w:keepNext/><w:spacing w:before="{X["head_space"]}" w:after="{X["head_space"]}"/></w:pPr>'
-            '<w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/></w:rPr><w:t>Key Takeaways</w:t></w:r></w:p>')
-    body = ''.join(f'<w:p><w:pPr><w:pStyle w:val="Compact"/>{"<w:keepNext/>" if i < len(items) else ""}'
-                   f'<w:tabs><w:tab w:val="left" w:pos="{X["hang"]}"/></w:tabs><w:spacing w:before="{X["item_before"]}" w:after="{X["item_after"] if i < len(items) else X["last_after"]}"/>'
-                   f'<w:ind w:left="{X["hang"]}" w:hanging="{X["hang"]}"/></w:pPr><w:r><w:t>\u2022</w:t></w:r><w:r><w:tab/></w:r>{xml_runs(x)}</w:p>'
-                   for i, x in enumerate(items, 1))
-    xml = ('<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>'
-           f'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>{edge}<w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>'
-           '<w:tblCellMar>' + ''.join(f'<w:{e} w:w="{v}" w:type="dxa"/>' for e, v in zip(('top', 'left', 'bottom', 'right'), X['pad']))
-           + f'</w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="{X["width"]}"/></w:tblGrid>'
-           f'{row(BOX_HEAD, head)}{row(BOX_BODY, body)}</w:tbl>')
-    return '```{=openxml}\n' + xml + '\n```'
 
 
 def _define_once(text):
@@ -297,11 +270,43 @@ def abbreviation_problems(src):
     return out
 
 
+COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+
+def small_counts_in_words(src):
+    """counts from the records (the {{N:}} tokens, marked by num) in the prose: one to nine in words, as IEEE style asks,
+    except in a sentence that also gives a count of 10 or more, where all stay digits so that compared counts read alike;
+    table rows, headings, captions and zero keep digits (V113, the author's read of V112)"""
+    mark = re.compile('\x02(\\d+)\x02')
+    digits = lambda t: mark.sub(lambda m: fmt(int(m.group(1))), t)
+    out = []
+    for line in src.split('\n'):
+        if not mark.search(line) or line.lstrip().startswith(('|', '#', '!', 'Table:')):
+            out.append(digits(line))
+            continue
+        parts = re.split('(?<=[.?!])(\\s+)(?=[A-Z*(\x02])', line)
+        for i in range(0, len(parts), 2):
+            sent = parts[i]
+            vals = [int(v) for v in mark.findall(sent)]
+            if any(v >= 10 for v in vals):
+                parts[i] = digits(sent)
+                continue
+            def word(m, sent=sent):
+                v = int(m.group(1))
+                if v == 0:
+                    return '0'
+                w = COUNT_WORDS[v]
+                return w.capitalize() if sent[:m.start()].strip(' *') == '' else w
+            parts[i] = mark.sub(word, sent)
+        out.append(''.join(parts))
+    return '\n'.join(out)
+
+
 def sort_quality_rows(src):
     """the rows of the quality-appraisal tables and of the two coverage tables (surveys, primary studies) in the order of
     their reference numbers (a row without a number, such as 'This review' or the count of Yes, stays last); the table of the
     closest designs by the conditions of the research gap met (its last column), then in reference order"""
-    pat = re.compile(r'(?m)^(Table: Table [IVXL]+\. (?:Quality appraisal of the|What each survey treats|What each primary study does'
+    pat = re.compile(r'(?m)^(Table: Table [IVXL]+\. (?:Quality appraisal of the|Quality-appraisal answers of each design|What each survey treats|What each primary study does'
                      r'|Primary studies that meet at least two)[^\n]*\n\n\|[^\n]*\n\|[-|]+\|\n)((?:\|[^\n]*\n?)+)')
 
     def fix(m):
@@ -380,14 +385,35 @@ OLD2NEW = {'P1': 'P1', 'P1b': 'P1', 'P2': 'P2', 'P3': 'P2', 'P3b': 'P2', 'P7': '
            'S1': 'S1', 'S2': 'S1', 'S3': 'S1', 'S4': 'S1', 'S5': 'S1', 'S6': 'S1', 'S7': 'S1', 'S8': 'S1'}
 
 
+def check_contribution_count(src):
+    """A count of the contributions stated anywhere ("makes three contributions", "the five contributions listed") must equal the
+    numbered list after "the following contributions" (the stranger's read of V98: the Conclusion said three, the Introduction
+    numbered five)."""
+    m = re.search(r'following contributions\.\s*\n+((?:\d+\. .+\n?)+)', src)
+    if not m:
+        return
+    n = len(re.findall(r'(?m)^\d+\. ', m.group(1)))
+    for w in re.finditer(r'\b(?:makes|the|its|of)\s+(\w+(?:-\w+)?)\s+contributions\b', src, re.I):
+        k = WORDS.get(w.group(1).lower())
+        if k is not None and k != n and not re.search(r'\b(?:last|first)\s*$', src[max(0, w.start() - 12):w.start() + 4]):
+            problems.append(f'"{w.group(0)}" while the Introduction numbers {n} contributions')
+
+
 def check_group_counts(src):
-    """A group heading such as "*Checks by ...* Eight designs ..." must head exactly that many study paragraphs."""
+    """A group heading such as "*Checks by ...* Eight designs ..." must head exactly that many study paragraphs. A group of
+    surveys written as running text (Related Surveys, V98: "*Surveys of privacy mechanisms.* Five surveys ...") lists no study
+    paragraphs; it must cite exactly that many surveys in its first paragraph that no earlier group of surveys introduced."""
     blocks = re.split(r'(?m)^(?=\*[^*\n]+\*\s+\w+ (?:designs|surveys)\b|#)', src)
+    seen = set()
     for b in blocks:
         m = re.match(r'\*([^*\n]+)\*\s+(\w+) (designs|surveys)\b', b)
         if not m:
             continue
         n = len(re.findall(r'\{\{STUDY:\w+\}\}', b))
+        if n == 0 and m.group(3) == 'surveys':
+            new = [c for c in dict.fromkeys(re.findall(r'\[@(\w+)\]', b.split('\n\n')[0])) if c not in seen]
+            seen.update(new)
+            n = len(new)
         if WORDS.get(m.group(2).lower()) != n:
             problems.append(f'group "{m.group(1)[:50]}" says {m.group(2)} {m.group(3)} but lists {n}')
 
@@ -408,10 +434,12 @@ def main(version, check_only=False):
         if sid not in S:
             problems.append(f'study paragraph {sid} missing')
     check_group_counts(src)
-    # worded claims ("tested by none", "one design") against the records (check_claims.py)
-    cc = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('check_claims.py'))], capture_output=True, text=True)
+    check_contribution_count(src)
+    # worded claims ("most", "few", "only") against the records (check_claims_v68.py); a crash stops the build too
+    cc = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('check_claims_v68.py'))], capture_output=True, text=True)
     if cc.returncode:
-        problems.extend('claim: ' + l.strip() for l in cc.stdout.splitlines() if l.strip().startswith('FAIL'))
+        fails = ['claim: ' + l.strip() for l in cc.stdout.splitlines() if l.strip().startswith('FAIL')]
+        problems.extend(fails or ['claim check stopped: ' + ((cc.stderr.strip().splitlines() or ['no output'])[-1])])
     src = re.sub(r'\{\{STUDY:(\w+)\}\}', lambda m: S.get(m.group(1), ''), src)
     cl = json.loads((B / 'cites.json').read_text(encoding='utf-8'))   # {{C:key}}: the studies behind a computed count
     def cite_list(m):
@@ -425,8 +453,8 @@ def main(version, check_only=False):
     _h, _f, _b = split_front(src)
     src = _h + _f + consistent_forms(_b)
     src = check_markers(src)
-    n_boxes = len(TAKEAWAYS.findall(src))
-    src = TAKEAWAYS.sub(takeaways, src)                           # Key Takeaways boxes (one per section)
+    if TAKEAWAYS.search(src):                                     # no Key Takeaways boxes (the author, 2 December 2026)
+        problems.append(f'{len(TAKEAWAYS.findall(src))} Key Takeaways block(s): the paper carries none, in any format')
     for m in re.finditer(r'\[@[^\]]*;[^\]]*\][^.]{0,250}?\b(the first|the second|the former|the latter|respectively)\b', src):
         problems.append(f'order-dependent "{m.group(1)}" after a grouped citation, which the build renumbers and may reorder: …{m.group(0)[:120]}')
     src = re.sub(r'(?m)^(?!\s*$)(?![-*] |\d+\. |\|)(.+)\n(?=(?:- |\d+\. ))', r'\1\n\n', src)
@@ -437,7 +465,8 @@ def main(version, check_only=False):
         if k not in stats:
             problems.append(f'unknown number {k}')
             return '??'
-        return fmt(stats[k])
+        v = stats[k]
+        return f'\x02{v}\x02' if isinstance(v, int) and not isinstance(v, bool) else fmt(v)   # counts: words or digits decided per sentence
     def unnumbered(m):                                            # {{LIST:key}}: a table without number or caption
         if m.group(1) == 'abbrev':
             return '@@ABBREVIATIONS@@'                            # filled from the final text (abbreviation_list)
@@ -476,6 +505,7 @@ def main(version, check_only=False):
         return place(m)
     src = re.sub(r'^\{\{(TAB|FIG):(\w+)\}\}[ \t]*$', place_once, src, flags=re.M)
     src = re.sub(r'\{\{N:(\w+)\}\}', num, src)                     # after placing: tables may hold numbers too
+    src = small_counts_in_words(src)                              # V113: one to nine in words in the prose
 
     def ref(m):
         kind, key = m.group(1), m.group(2)
@@ -530,16 +560,19 @@ def main(version, check_only=False):
     problems.extend(abbreviation_problems(src))
     import abstract_check as AC                                   # the abstract answers what it asks and keeps every earlier answer (26 Nov 2026)
     prev_md = B / f'paper-V{int(re.match(r"\d+", str(version)).group(0)) - 1}.md'   # version may carry a suffix (e.g. '86b')
-    problems.extend(AC.problems(AC.abstract_of(src), AC.abstract_of(prev_md.read_text(encoding='utf-8')) if prev_md.exists() else None))
-    (B / f'paper-V{version}.md').write_text(src, encoding='utf-8')
+    problems.extend(AC.problems(AC.abstract_of(src), AC.abstract_of(prev_md.read_text(encoding='utf-8')) if prev_md.exists() else None, version))
     report = {'version': version, 'output': out.name, 'problems': problems, 'tables': tabs, 'figures': figs,
               'citations': order, 'studies': used, 'numbers_available': len(stats), 'words': len(re.findall(r'\w+', re.sub(r'```\{=openxml\}.*?```', lambda m: ' '.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', m.group(0))), body, flags=re.S)))}
-    (B / f'BUILD-REPORT-V{version}.json').write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding='utf-8')
+    if out.exists():                                              # a delivered version's record is never rewritten (2 December 2026:
+        print(f'V{version} is delivered; its build record is left as it is')   # a --check run on V99 rewrote build/paper-V99.md)
+    else:
+        (B / f'paper-V{version}.md').write_text(src, encoding='utf-8')
+        (B / f'BUILD-REPORT-V{version}.json').write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding='utf-8')
     if problems:
         print('\n'.join(problems[:60]))
         sys.exit(f'{len(problems)} problem(s); nothing rendered')
     if check_only:
-        print(f'checks pass: {n_boxes} takeaway boxes, {len(tabs)} tables, {len(figs)} figures, {len(order)} references, {len(used)} study paragraphs, ~{report["words"]:,} words')
+        print(f'checks pass: {len(tabs)} tables, {len(figs)} figures, {len(order)} references, {len(used)} study paragraphs, ~{report["words"]:,} words')
         return
     look = L.render(B / f'paper-V{version}.md', out, B)               # pandoc in the Review Viewer's look (paper_look.py)
     if look['styles_not_in_look']:

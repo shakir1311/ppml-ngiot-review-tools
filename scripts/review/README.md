@@ -25,6 +25,7 @@ Imported by the paper scripts (`figures_static.py` draws every SVG figure; `pape
 | `figures_v16.py` | Figures of the V16 review, written to myliteraturereviewpaper/_src/V16/figures. | `scripts/.venv/bin/python scripts/review/figures_v15.py` |
 | `figures_v17.py` | Figures of the V17 review, written to myliteraturereviewpaper/_src/V17/figures. | `scripts/.venv/bin/python scripts/review/figures_v17.py` |
 | `figures_v18.py` | Figures of the V18 review, written to myliteraturereviewpaper/_src/V18/figures. | `scripts/.venv/bin/python scripts/review/figures_v18.py` |
+| `file_supervisor_papers.py` | Files the review papers of the three current supervisors from supervisorcorpus/ into supervisorcorpus/papers/<ID>/, with provenance, and writes the manifest the extraction pipeline reads. | `python3 scripts/review/file_supervisor_papers.py` |
 | `links_packs.py` | Build the input pack for recording a paper's links to earlier work (LINKS-PROTOCOL.md). | `scripts/.venv/bin/python scripts/review/links_packs.py OUT_DIR [ID ...]      (default: every primary study)` |
 | `links_review.py` | Citation Links: list the links to review for consistency with the final rules of LINKS-PROTOCOL.md. | `scripts/.venv/bin/python scripts/review/links_review.py [ID ...]` |
 | `paper_look.py` | The look of the review: one set of numbers shared by the Review Viewer and every Word document the builds write. | `python3 scripts/review/paper_look.py <paper.md> <out.docx> [<resource dir>]   (renders an assembled text, e.g.` |

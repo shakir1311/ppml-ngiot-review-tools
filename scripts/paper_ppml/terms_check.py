@@ -2,7 +2,8 @@
 """Flag the review's own terms used before the paper defines them, and terms it never defines, in a built version (the lesson of
 9 November 2026: a supervisor found passages that did not make sense; every check tested correctness, none asked whether a reader
 without the records could follow, and words such as fabric, record, agenda, deliverable and conditions were used in the abstract
-and the introduction long before the sections that defined them).
+and the introduction long before the sections that defined them). Words of the project that a journal reader would not expect
+(PROJECT_WORDS: deliverable, since V99) are reported wherever they stand.
 
 Reads build/paper-V<n>.md. For each term of TERMS the first sentence matching its definition pattern is its definition; every use
 before it is reported with its section, and a use in the abstract is reported unless the abstract itself defines the term (the
@@ -29,17 +30,18 @@ TERMS = [
      r'fabric, (?:that is, )?the devices and links that carry it and the tiers they form|The fabric is the devices and links on which learning runs', None),
     ('record (an extraction record)',
      r"\b(?:page-cited|extraction|verified|own) records?\b|\bits record\b|\bfrom (?:its|their) records?\b|\bthe record (?:shows|does not show)\b",
-     r"record of what (?:the|each) design's paper states, cited to its page|Every answer carries the pages and verbatim quotations", None),
+     r"record of what (?:the|each) design's paper states, cited to its page|Every (?:extracted )?answer carries the pages and verbatim quotations", None),
     ('agenda', r'\bagenda\b', r'research agenda|An agenda closes the paper: a design|agenda, a design', None),
-    ('deliverable', r'\bdeliverables?\b', r'the deliverable, the part of the agenda that takes it up|three deliverables, one per condition', None),
+    ('research objective (one per condition)', r'\bresearch objectives?\b', r'three research objectives, one per condition', None),
     ('the three conditions (C1 to C3)', r'\bthe three conditions\b|\bconditions? C[123]\b|\bC[123]\b|\bthe condition the agenda\b',
      r'Three conditions then follow, one per question|We defined three conditions|[Tt]hree conditions that a design answering all three questions would (?:meet|satisfy)|'
      r'Each question leaves one condition for the agenda', None),
     ("validators (the design's checking gateways)", r'\bvalidators?\b', r'A small group of gateways, the validators',
      ('Abstract', 'I', 'VI', 'VII-A', 'VIII')),
     ('probes (labelled test rows)', r'\bprobes?\b|\bprobe check\b',
-     r'test rows with known labels, the probes|labelled test rows, the probes|probe rows drawn from the validation split, so the probes carry labels', None),
+     r'test rows with known labels, the probes|labelled test rows, the probes|probe rows drawn from the validation split, so the probes carry labels|the probes, test rows with known labels', None),
     ('SQ1 to SQ3', r'\bSQ[123]\b', r'three study questions \(SQ1 to SQ3\)', None),
+    ('RQ1 to RQ4 (V101)', r'\bRQ[1-4]\b', r'four research questions \(RQ1 to RQ4\)', None),
     ('enclave', r'\benclaves?\b', r'enclave \(a protected (?:part|region) of a processor|inside an enclave that its host cannot read', None),
     ('fingerprint (a commitment)', r'\bfingerprints?\b', r'fingerprint of each update \(a commitment\)', None),
     ('secret shares', r'\bsecret shares?\b|\bsecret-shared\b', r'split into secret shares|secret sharing and masked secure aggregation split an update', None),
@@ -50,6 +52,9 @@ TERMS = [
     ('Sybil', r'\bSybils?\b', r'Sybil clients among them|among them Byzantine and Sybil clients|fake \(Sybil\)|Sybil \(', BODY),
     ('Byzantine', r'\bByzantine\b', r'Byzantine and Sybil clients among them|among them Byzantine and Sybil clients|Byzantine \(', BODY),
 ]
+
+# words of the project, not of a journal reader: reported wherever they stand (the stranger's read of V98 found "deliverables")
+PROJECT_WORDS = [('deliverable', r'\bdeliverables?\b'), ('work package', r'\bwork packages?\b'), ('the spine', r'\bthe spine\b')]
 
 SPLIT = re.compile(r'(?<=[.!?])\s+(?=[A-Z\[("“*])')
 
@@ -118,6 +123,11 @@ def main(version, show_all=False):
             if k < def_body:
                 problems += 1
                 print(f'[{name}] used before its definition ({body[def_body][0]}), in {l}: "{s[:160]}"')
+    for name, use in PROJECT_WORDS:
+        for l, s in sents:
+            if re.search(use, s, re.I):
+                problems += 1
+                print(f'[{name}] project vocabulary, not a reader\'s word, in {l}: "{s[:160]}"')
     print(f'{problems} problem(s)' if problems else 'every term of TERMS is defined before it is used, and the abstract stands alone')
     return 1 if problems else 0
 

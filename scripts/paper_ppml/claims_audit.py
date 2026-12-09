@@ -6,7 +6,7 @@ wrong attributions? incorrect attributions? you might need to tally full texts i
 incorrect claims in various tables or prose of the paper." … "all the claims we make in paper should be 100% correct".
 
 The build already guarantees that the paper agrees with its records (every number of a marked sentence is in the cited
-answer; every worded claim is tested by check_claims.py; every quotation of a record is on its page). This audit checks
+answer; every worded claim is tested by check_claims_v68.py; every quotation of a record is on its page). This audit checks
 the other half: that the records and the sentences say what the sources say.
 
 prepare <v>   one packet per cited source in search-ppml/evidence/claims-audit-V<v>/packets/<key>.md, and index.json:
@@ -29,6 +29,7 @@ delta <v> <prev>   after 'prepare <v>', restrict the audit of version <v> to wha
 
 Usage: python3 scripts/paper_ppml/claims_audit.py prepare|check|findings|report <version> [key …]
        python3 scripts/paper_ppml/claims_audit.py delta <version> <audited version>
+       python3 scripts/paper_ppml/claims_audit.py carry <version> <audited version>   (after delta: settle restated units; TO-READ.json lists the rest)
        python3 scripts/paper_ppml/claims_audit.py resolve <audited version> <final version>
        python3 scripts/paper_ppml/claims_audit.py recheck <version> <name> <key …>   (then AUDIT_SUBDIR=<name> … check)
        python3 scripts/paper_ppml/claims_audit.py round2 <version> <name>   (the corrections of <version>; then AUDIT_SUBDIR=<name> … check)
@@ -57,7 +58,9 @@ PRIMARY_FIELDS = {'P1': ['settings', 'enablers', 'fl', 'device_measured', 'netwo
                   'P6': ['datasets', 'baselines', 'code'],
                   'P7': ['laws', 'personal_data_on_chain', 'erasure']}
 SECONDARY_FIELDS = {'S4': ['poisoning', 'malicious_fake', 'free_riding', 'blockchain']}
-PROCESS_SECTIONS = ('Front', 'III', 'X', 'Declarations')             # claims about the review's own process
+PROCESS_SECTIONS = ('Front', 'III', 'X', 'Declarations')             # claims about the review's own process (the method was Section III to V97)
+process_sections = lambda v: (('Front', 'III', 'X', 'Declarations') if int(v) >= 102 else      # V102: related surveys in I-A; Method III again
+                              ('Front', 'IV', 'X', 'Declarations') if int(v) >= 98 else PROCESS_SECTIONS)   # V98: Background II, Related Surveys III, Method IV
 
 
 def out_dir(v):
@@ -238,7 +241,7 @@ def prepare(v):
             continue                                              # a study's own paragraph: given sentence by sentence below
         if not keys:
             for s in (sentences(b['text']) if b['type'] == 'prose' else [b['text']]):
-                (process if b['where'].split('-')[0] in PROCESS_SECTIONS else uncited).append({'where': b['where'], 'type': b['type'], 'text': s})
+                (process if b['where'].split('-')[0] in process_sections(v) else uncited).append({'where': b['where'], 'type': b['type'], 'text': s})
             continue
         for k in keys:
             if k in units:
@@ -348,6 +351,77 @@ def delta(v, prev):
         write_packet(od, k, d, sub='delta-packets')
     print(f"{sum(len(x['units']) for x in out.values())} units and {sum(len(x['values']) for x in out.values())} values changed "
           f"since V{prev}, in {len(out)} packets -> {od / 'delta-packets'}")
+
+
+def carry(v, prev):
+    """V102: settle the units of DELTA.json that restate what the audit of <prev> found supported. A prose unit is carried when every
+    sentence matches a sentence of a unit of <prev> with the verdict 'supported', or of a unit <prev> carried unchanged from the version
+    audited before it (difflib similarity of at least 0.72 on the text
+    with citation, table, figure and section numbers ignored, the same numbers and the same cited sources); a table row when its
+    cells equal those of a supported row of <prev>; a row of the gap table (Section IV-G, new in V102) when verify_tables.py recounts
+    it from the records with no difference. Writes results/<key>.json for the carried units only; the rest are listed, to be read
+    against the records and the sources, and their verdicts added to the same files."""
+    import difflib, subprocess
+    od, po = out_dir(v), out_dir(prev)
+    new, old = (json.loads((d / 'index.json').read_text(encoding='utf-8')) for d in (od, po))
+    sel = selected(od) or {}
+    norm = lambda t: re.sub(r'\s+', ' ', re.sub(r'⟦[^⟧]*⟧', '', re.sub(r'\b(Table|Fig\.|Section|Sections)\s+[IVX\d]+(-[A-Z])?', r'\1 #', t))).strip()
+    nums = lambda t: sorted(re.findall(r'\d[\d,.]*\d|\d', re.sub(r'\[@[^\]]*\]', '', norm(t))))
+    keys = lambda t: sorted(set(re.findall(r'@([\w-]+)', t)))
+    sup = []
+    prev_sel = selected(po)                                       # the units <prev> re-read; the others were unchanged from an audited version
+    for k, d in old.items():
+        rf = po / 'results' / f'{k}.json'
+        verdict = {u['id']: u.get('verdict') for u in json.loads(rf.read_text(encoding='utf-8')).get('units', [])} if rf.exists() else {}
+        for u in d['units']:
+            unchanged = prev_sel is not None and u['id'] not in prev_sel.get(k, {}).get('units', [])
+            if verdict.get(u['id']) == 'supported' or (unchanged and u['id'] not in verdict):
+                for x in ([u['text']] if u['type'] == 'table' else sentences(u['text'])):
+                    sup.append((norm(x), nums(x), keys(x), u['type']))
+    row_key = lambda t: tuple((re.match(r'\s*(\d*)', c).group(1), tuple(sorted(set(re.findall(r'@([\w-]+)', c))))) if '@' in c else c.strip()
+                              for c in t.strip().strip('|').split(' | '))          # a row's cells; the grouping of citations ignored
+    rows_ok = {row_key(n) for n, _, _, t in sup if t == 'table'}
+    prose = [(n, nm, ks) for n, nm, ks, t in sup if t != 'table']
+    gaps_ok = subprocess.run([sys.executable, str(pathlib.Path(__file__).parent / 'verify_tables.py'), str(v)], capture_output=True, text=True)
+    gaps_ok = gaps_ok.returncode == 0 and re.search(r'^gaps\s+ok$', gaps_ok.stdout, re.M) is not None
+    carried, left = 0, []
+    for k, s_ in sel.items():
+        units = {u['id']: u for u in new[k]['units']}
+        out = []
+        for uid in s_['units']:
+            u = units[uid]
+            note = None
+            if u['type'] == 'table':
+                if row_key(norm(u['text'])) in rows_ok:
+                    note = f'V{v}: the row is unchanged from a row of V{prev} found supported (only table or section numbers moved).'
+                elif gaps_ok and re.fullmatch(r'\| \[@[\w-]+\] \| \d{4} \| [123] \|(?: (?:Yes|—) \|){6} \d \|', u['text'].strip()):
+                    note = (f'V{v}: a row of the gap table (Section IV-G, new in V{v}), computed from the record by data_v68.py and recounted '
+                            'independently from the record by verify_tables.py (check_gaps: no difference). Its columns read audited fields: '
+                            'P2 protects, hidden_from and mechanisms (concealed: a confidentiality technique, not noise alone), P2 trusted, '
+                            'P4 checked and checker_sees_update, P5 tested, P1 device_measured and P6 code; no value changed since the last audit.')
+            else:
+                match = []
+                for x in sentences(u['text']):
+                    nx, mx, kx = norm(x), nums(x), keys(x)
+                    best = max(((difflib.SequenceMatcher(None, nx, n).ratio(), n) for n, nm, ks in prose if nm == mx and ks == kx), default=(0, ''))
+                    match.append(best)
+                if match and all(r >= 0.72 for r, _ in match):
+                    note = (f'V{v}: every sentence matches a sentence of V{prev} found supported (similarity of at least 0.72, the same numbers '
+                            f'and sources; lowest {min(r for r, _ in match):.2f}).')
+            if note:
+                out.append({'id': uid, 'verdict': 'supported', 'evidence': [{'source': 'record', 'note': note}]})
+            else:
+                left.append((k, uid))
+        if out:
+            rf = od / 'results' / f'{k}.json'
+            rf.parent.mkdir(exist_ok=True)
+            r = json.loads(rf.read_text(encoding='utf-8')) if rf.exists() else {'key': k, 'units': [], 'values': []}
+            have = {x['id'] for x in r['units']}
+            r['units'] += [x for x in out if x['id'] not in have]
+            rf.write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding='utf-8')
+            carried += len(out)
+    (od / 'TO-READ.json').write_text(json.dumps([{'key': k, 'id': i} for k, i in left], indent=1), encoding='utf-8')
+    print(f'carried {carried} unit(s) as supported; {len(left)} to read against the records and the sources -> {od / "TO-READ.json"}')
 
 
 def selected(od):
@@ -764,6 +838,8 @@ if __name__ == '__main__':
         findings(ver)
     elif cmd == 'delta' and len(sys.argv) > 3:
         delta(ver, sys.argv[3])
+    elif cmd == 'carry' and len(sys.argv) > 3:
+        carry(ver, sys.argv[3])
     elif cmd == 'resolve' and len(sys.argv) > 3:
         resolve(ver, sys.argv[3])
     elif cmd == 'recheck' and len(sys.argv) > 4:

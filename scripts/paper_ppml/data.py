@@ -334,18 +334,17 @@ def declaration_tables():
                                  'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5 and Claude Fable 5.1. {{TAB:ai_use}} lists its uses and the checks on them.'],
         ['Registration and protocol', 'Registration: TBD. The protocol, search strings and eligibility criteria, with every '
                                       'refinement, are kept with the review records.'],
-        ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records with '
-                              'their tags, the scripts that compute every count, table and figure, and the harnesses and run summaries of the first '
-                              'experiment are maintained at <https://github.com/shakir1311/ppml-ngiot-review-tools> and archived at Zenodo under the MIT licence (DOI of all versions: <https://doi.org/10.5281/zenodo.23895401>, which resolves to the latest). The quotations of the papers and the database '
+        ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records, '
+                              'and the scripts that compute every count, table and figure are maintained at <https://github.com/shakir1311/ppml-ngiot-review-tools> and archived at Zenodo under the MIT licence (DOI of all versions: <https://doi.org/10.5281/zenodo.23895401>, which resolves to the latest). The quotations of the papers and the database '
                               'exports are not redistributed, under the publishers\' terms, and are available on request.'],
         ['Funding', 'TBD.'],
         ['Competing interests', 'TBD.']], widths=[22, 78])
     md_table('ai_use', 'Use of generative AI in the review', ['Stage', 'Use of the tool, and the check on it'], [
-        ['Search', 'Drafted the search strings and the eligibility criteria and tested the strings against the studies the reviewer already knew; the reviewer approved them and ran every search.'],
-        ['Screening', 'Wrote the screening scripts (a cue-word pre-fill, not a language model). As a second screener, re-screened blind every record excluded by default or by rule and assessed the full texts it reinstated; the reviewer decided every report.'],
-        ['Extraction', 'Drafted the page-cited notes, the extraction answers with their quotations and the study paragraphs, and checked them against the full texts; a script found every quotation on its page, and the reviewer verified every answer and quotation against the PDF.'],
-        ['Tables and figures', 'Wrote the scripts that compute the counts, tables and figures from the records; no image generator; a separate script recomputes every table.'],
-        ['Text', 'Drafted a reference version of the article\'s text with its numbers from the records, and reviewed drafts for method and coherence. The reference design is the review\'s own; the reviewer is responsible for the content.']], widths=[14, 86])
+        ['Search', 'Drafted the search strings and the eligibility criteria and tested the strings against known studies; the reviewer approved them and ran every search.'],
+        ['Screening', 'Re-checked at title and abstract the records excluded under the pre-set rules or set aside by the focus rule, and screened the records of the supplementary search R-S1 that the main searches had not brought to screening. The reviewer assessed every report it flagged at full text and made every inclusion decision.'],
+        ['Data extraction', 'Drafted the extraction answers with their page-cited quotations and the summaries of the studies; the reviewer verified every answer and quotation against the source.'],
+        ['Analysis', 'Wrote the scripts that compute the counts, tables and figures from the extracted data; an independent script recomputes every table.'],
+        ['Writing', 'Drafted the text of the manuscript; the authors reviewed it and are responsible for its content.']], widths=[14, 86])
 
 
 def overlap_tables(s):
@@ -386,7 +385,7 @@ def method_tables(s):
         ['EC8', 'A secondary study published before 2024 and cited fewer than 100 times, or with no citation count on record (IC7 not met).'],
         ['EC9', 'A primary study without a blockchain or distributed ledger in its design.']],
         widths=[8, 92])
-    md_table('strings', 'The searches and the supplementary search R-S1. Each main search combines a privacy block, a learning block and a next-generation IoT block; R-S1 combines a data-protection block, a ledger block, a learning block and a next-generation IoT block. The full strings are given in Appendix A.',
+    md_table('strings', 'The searches and the supplementary search R-S1. Each main search combines a privacy block, a learning block and a next-generation IoT block; R-S1 combines a data-protection block, a ledger block, a learning block and a next-generation IoT block. The full strings are given in the supporting document.',
              ['Search', 'Source', 'Study type sought', 'Fields and limits', 'Records'], [
         ['P-S1', 'Scopus', 'secondary', 'a survey term in the title, or the document type Review; privacy, learning and NG-IoT terms in title, abstract or keywords; 2020–2026; articles, conference papers and reviews; English', f"{s['rec_ps1']:,}"],
         ['P-A', 'IEEE Xplore', 'secondary', 'a survey term in the document title; privacy, learning and NG-IoT terms in all metadata; split into six queries by the limit of 25 terms per query; journals, conferences, magazines and early access, 2020–2026', f"{s['rec_pa']:,}"],

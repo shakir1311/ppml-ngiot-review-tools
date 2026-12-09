@@ -6,7 +6,7 @@ Built on claims_audit.py: run `claims_audit.py prepare <v>` first; this script t
 included study, the units that state something about the study in words — its own paragraph (own), other sentences that
 cite it (prose), the heading of its group (group) and the inconsistency reported for it (qa6). Table rows and counts are
 not included: they are generated from the sheet's values by the build (thematic.py, data.py) and guarded by
-check_claims.py.
+check_claims_v68.py.
 
 prepare <v>   claims-audit-V<v>/records/packets/<key>.md: the units (ids as in index.json), then the whole corrected
               sheet — every answer with its values and its quotations with pages.

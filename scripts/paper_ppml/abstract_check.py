@@ -9,7 +9,9 @@ On build/paper-V<n>.md (or, from build.py, on the text being built):
 - asked and answered: every item of ITEMS named in the question sentence ("… investigates whether …") is named again in a later
   sentence of the abstract;
 - kept: every item answered in the abstract of the previous built version is still answered (a trim never drops an answer);
-- required: the three conditions named and the headline finding stated (the standing rule on the abstract).
+- required: the three conditions named and the headline finding stated (the standing rule on the abstract); from V101, the method,
+  the size of the review, the headline finding, denial of service as untested, the cost on constrained devices and the open
+  challenges (REQUIRED_V101); from V102, the finding in words and no result counts (REQUIRED_V102).
 Exit code 1 when anything fails. build.py runs the same check before it renders, so a failing abstract stops the build.
 
 Usage: python3 scripts/paper_ppml/abstract_check.py <version>
@@ -33,6 +35,30 @@ REQUIRED = {
     'C3 named (a test against poisoning, malicious or fake participants or free riding)': r'test against poisoning',
     'the headline finding (no design meets all three)': r'[Nn]o (?:included )?design[^.]{0,30}meets all three',
 }
+# V101 (the standard rewrite of 2 December 2026, the author: "make it look like the standard papers of similar kind"): the abstract
+# no longer names the three conditions, which left the paper; it must name the method, the size of the review, the headline finding
+# and the open challenges, as the abstracts of standard systematic reviews do
+REQUIRED_V101 = {
+    'the method named (PRISMA 2020)': r'Preferred Reporting Items for Systematic Reviews and Meta-Analyses',
+    'the size of the review (designs included)': r'included \S+ designs',
+    'the headline finding (claimed against tested, poisoning)': r'address poisoning, only \S+ test',
+    'denial of service stated as untested': r'none tests denial of service',
+    'cost on resource-constrained devices stated': r'cost on resource-constrained devices',
+    'open challenges and future directions named': r'open challenges and future research directions',
+}
+# V102 (8 December 2026, the author: "do everything you proposes", after the diagnosis of the paper's most-read parts and the
+# supervisors' own manner, SUPERVISOR-STYLE-GUIDE.md): the abstract states the finding in words and carries no result counts; the only
+# numbers it may hold are the size of the review (designs and surveys) and the year of the PRISMA statement
+REQUIRED_V102 = {
+    'the method named (PRISMA 2020)': r'Preferred Reporting Items for Systematic Reviews and Meta-Analyses',
+    'the size of the review (designs included)': r'of (?:\d+|\{\{N:primary\}\}) blockchain-based designs',
+    'the headline finding in words': r'privacy and security rarely (?:meet|come together)',          # V103: the author's answer 5
+    'security claimed more often than tested': r'claimed more often than it is tested|often claimed but not tested',   # V103: answer 6
+    'denial of service stated as untested': r'none tests denial of service',
+    'cost on resource-constrained devices stated': r'cost on resource-constrained devices',
+    'personal data on the ledgers stated': r'ledgers store data that would remain personal data',
+    'open challenges and future directions named': r'open challenges and future research directions',
+}
 QUESTION = re.compile(r'\b(?:investigat\w*|asks?|examin\w*|assess\w*) whether\b', re.I)
 
 
@@ -54,7 +80,7 @@ def answered(text):
     return asked, {k for k, p in ITEMS.items() if re.search(p, later, re.I)}
 
 
-def problems(text, prev_text=None):
+def problems(text, prev_text=None, version=None):
     out = []
     words = len(text.split())                                       # words as a reader counts them: space-separated
     if not 150 <= words <= 250:
@@ -72,9 +98,14 @@ def problems(text, prev_text=None):
         _, prev_ans = answered(prev_text)
         for k in sorted(prev_ans - ans):
             out.append(f'abstract: the previous version answered {k}; this one no longer does')
-    for what, p in REQUIRED.items():
+    v = int(version) if version is not None else 0
+    for what, p in (REQUIRED_V102 if v >= 102 else REQUIRED_V101 if v >= 101 else REQUIRED).items():
         if not re.search(p, text, re.I):
             out.append(f'abstract: {what} missing')
+    if v >= 102:                                                    # no result counts: the size of the review and the PRISMA year only
+        nums = [n for n in re.findall(r'\b\d[\d,.]*\b', text) if n != '2020']
+        if len(nums) > 2:
+            out.append(f'abstract: {len(nums)} numbers ({", ".join(nums)}); from V102 only the size of the review (designs, surveys)')
     return out
 
 
@@ -82,7 +113,7 @@ def main(version):
     text = abstract_of((BUILD / f'paper-V{version}.md').read_text(encoding='utf-8'))
     prev = BUILD / f'paper-V{version - 1}.md'
     prev_text = abstract_of(prev.read_text(encoding='utf-8')) if prev.exists() else None
-    found = problems(text, prev_text)
+    found = problems(text, prev_text, version)
     asked, ans = answered(text)
     print(f'abstract of V{version}: {len(text.split())} words; asks about {len(asked)} item(s), answers {len(ans & asked)} of them')
     for p in found:

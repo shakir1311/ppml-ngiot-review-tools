@@ -238,7 +238,8 @@ def table_tex(num, cap, header, aligns, widths, rows, font, note='', meas=None):
     note_pt = lambda w: (len(re.sub(r'\\[a-zA-Z]+|[{}]', '', note)) * 7 * 0.5 / w + 1) * 7 * 1.25 + 4 if note else 0   # an estimate of the note's lines at 7 pt
     # a narrow table that fits one column goes in the column flow, where LaTeX has four times the places for it (V86)
     env, total_w, unit, kind = 'table*', TEXT_W_PT, '\\textwidth', 'text'
-    if ncol <= 3:
+    short = lambda c: len(re.sub(r'\\[a-zA-Z]+|[{}$]', '', c)) <= 16
+    if ncol <= 3 or (ncol == 4 and all(short(c) for r in rows for c in r[1:]) and all(short(h) or len(h) <= 24 for h in header[1:])):   # V98: four columns of short values (the experiment's attack table) fit a column too
         if meas and (num, 'col') in meas:
             h1, hs = meas[(num, 'col')]
         else:

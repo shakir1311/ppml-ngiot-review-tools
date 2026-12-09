@@ -24,9 +24,9 @@ def main():
     order = lambda keys: sorted(keys, key=lambda k: (year[k], k))
 
     # ---- related surveys: what each treats -------------------------------------------------------------------------
-    cols = [('fabric', 'SQ1: NG-IoT fabric'), ('privacy', 'SQ2: Privacy mechanisms'), ('trust', 'SQ2: Blockchain and checking'),
-            ('regulation', 'SQ2: Data-protection law'), ('poisoning', 'SQ3: Poisoning'),
-            ('malicious_fake', 'SQ3: Malicious or fake participants'), ('free_riding', 'SQ3: Free riding')]     # each column named by its review question (V78)
+    cols = [('fabric', 'NG-IoT setting'), ('privacy', 'Privacy techniques'), ('trust', 'Blockchain and verification'),
+            ('regulation', 'Data-protection law'), ('poisoning', 'Poisoning'),
+            ('malicious_fake', 'Malicious or fake participants'), ('free_riding', 'Free riding')]     # plain subject names (V101; V78-V100 prefixed each with its study question)
     rows, allyes = [], []
     for key in [x for x in s if x.startswith('sv_') and x.rsplit('_', 1)[-1] in ('yes', 'partial', 'no')]:
         s[key] = 0                                   # fresh counts: stats.json is read back, so a second run must not add to the first
@@ -44,8 +44,12 @@ def main():
     s['sv_core_yes'] = sum(1 for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('fabric', 'privacy', 'trust')))
     s['sv_threats_yes'] = sum(1 for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('poisoning', 'malicious_fake', 'free_riding')))
     s['sv_core_and_threats'] = sum(1 for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('fabric', 'privacy', 'trust', 'poisoning', 'malicious_fake', 'free_riding')))
-    D.md_table('surveys_v68', 'Subjects treated by each included survey, by study question',
-               ['Survey', 'Year'] + [c for _, c in cols], rows, note='Yes: a subject of its own (a section, subsection or table); Partial: mentioned; No: absent. The last row is this review.')
+    # V112: every survey treats privacy techniques, so that column carries no information and is not shown (the count stays in sv_privacy_*)
+    show = [i for i, (f, _) in enumerate(cols) if f != 'privacy']
+    D.md_table('surveys_v68', 'Subjects treated by each related survey',
+               ['Survey', 'Year'] + [cols[i][1] for i in show], [r[:2] + [r[2 + i] for i in show] for r in rows],
+               note='Yes: a subject of its own (a section, subsection or table); Partial: mentioned; No: absent. Every survey treats '
+                    'privacy-preserving techniques, so that subject is not shown. The last row is this review.')
 
     # ---- eligibility criteria in plain words (V79): the paper's table; the full criteria as recorded, with their codes, go to the supporting document
     D.md_table('criteria_simple', 'Eligibility criteria', ['Rule', 'Criterion'], [
@@ -159,7 +163,7 @@ def main():
     # the designs table prints each tag by its label and an "other: …" value as "other" (thematic.tags_short, V89)
     pv = B / 'tables' / 'privacy.md'                                          # the body spells TEE out once, in the background
     pv.write_text(re.sub(r'[Tt]rusted execution environments? \(TEE\)', 'TEE', pv.read_text(encoding='utf-8')), encoding='utf-8')
-    for name, pairs in (('ledger', [('Section III-E', 'Section IV-C')]), ('ai_use', [('Section IX-B', 'Section VII-A')])):   # the frame's section numbers
+    for name, pairs in (('ledger', [('Section III-E', 'Section II-C')]), ('ai_use', [('Section IX-B', 'Section VII-A')])):   # the frame's section numbers
         p = B / 'tables' / f'{name}.md'; t = p.read_text(encoding='utf-8')
         for a, b in pairs: t = t.replace(a, b)
         p.write_text(t, encoding='utf-8')
@@ -199,18 +203,96 @@ def main():
     s['prim_before_2024'] = sum(1 for k in prim if year[k] < 2024)
     s['prim_2024_on'] = sum(1 for k in prim if year[k] >= 2024)
     s['set_single'] = sum(1 for v in ('communication_network', 'uav_space', 'maritime', 'supply_chain') if s.get(f'set_{v}') == 1)
+    # ---- the three groups of Section V-B (V98): each group's opening sentence counts, over the designs listed under it in the
+    # parts being built, who observes the update at the check, whether the update is concealed from the aggregating party, and
+    # whether an attack on the learning was tested (the rules of sees_yes_partly, hid_server_aggregator and no_attack_tested)
+    res = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / os.environ.get('PPML_PARTS_NAME', 'parts-v78') / '05-results.md'
+    if res.exists():
+        groups, g = collections.OrderedDict(), None
+        for line in res.read_text(encoding='utf-8').splitlines():
+            m = re.match(r'\*(?:Group )?(\d)\b', line)          # V98 "*Group 1: ...*"; V101 "*1) ...:*"
+            if m:
+                g = m.group(1); groups[g] = []; continue
+            if line.startswith('#'):
+                g = None
+            if g:
+                groups[g] += re.findall(r'\{\{STUDY:(\w+)\}\}', line)
+        for g, ids in groups.items():
+            s[f'grp{g}_n'] = len(ids)
+            s[f'grp{g}_sees'] = sum(T.V(prim[k], 'P4', 'checker_sees_update') in ('yes', 'partly') for k in ids)
+            s[f'grp{g}_hid'] = sum(T.hidden_kind(prim[k]) == 'hidden' for k in ids)   # V102: concealed as Section III-E defines it (noise alone does not count)
+            s[f'grp{g}_tested'] = sum(bool(T.attacks_learning(prim[k])) for k in ids)
+        # ---- V102: the designs against six properties (the gap table the supervisors' reviews rely on), in the order of the
+        # groups of the classification and then by year; each column is one of the review's own rules, as in the text
+        props = [('Concealed', lambda sh: T.hidden_kind(sh) == 'hidden'),         # Section III-E: noise alone does not qualify
+                 ('No trusted party', lambda sh: any(T.O(x) == 'none' for x in T.L(sh, 'P2', 'trusted'))),
+                 ('Checked unseen', lambda sh: sh_k[0] is not None and T.check_class(sh_k[0], sh) == 'content' and T.V(sh, 'P4', 'checker_sees_update') == 'no'),
+                 ('Attack tested', lambda sh: bool(T.attacks_learning(sh))),
+                 ('Cost on device', lambda sh: T.V(sh, 'P1', 'device_measured') == 'yes'),
+                 ('Code', lambda sh: T.V(sh, 'P6', 'code') == 'yes')]
+        sh_k = [None]
+        grows, per = [], {}
+        for g, ids in groups.items():
+            for k in sorted(ids, key=lambda k: (year[k], k)):
+                sh_k[0] = k
+                v = [bool(f(prim[k])) for _, f in props]
+                per[k] = v
+                grows.append([f'[@{k}]', year[k], g] + ['Yes' if x else '—' for x in v] + [sum(v)])
+        tot = [sum(per[k][i] for k in per) for i in range(len(props))]
+        grows.append(['All designs', '—', '—'] + tot + ['—'])        # V112: the column totals have no meaningful sum
+        D.md_table('gaps', 'The included designs against six properties of privacy and security',
+                   ['Study', 'Year', 'Group', 'Concealed', 'No trusted party', 'Checked unseen', 'Attack tested', 'Cost on device', 'Code', 'Total'],
+                   grows, note='Group: the main role of the ledger (Section IV-B). Concealed: the update reaches the aggregating party encrypted, '
+                   'as secret shares, masked or in an enclave it cannot read; noise alone does not qualify. No trusted party: the study claims that no party need be trusted. '
+                   'Checked unseen: the content of each update is verified without the verifying party observing it. Attack tested: an attack '
+                   'on the learning (poisoning, malicious or fake participants, free riding) is executed against the design. Cost on device: a '
+                   'cost is measured on device-class hardware. Code: the study links its code. Total: the properties a design has.')
+        s['gaps_designs'] = len(per)
+        s['gaps_max'] = max(sum(v) for v in per.values())
+        s['gaps_none'] = sum(1 for v in per.values() if not any(v))
+        s['gaps_all'] = sum(1 for v in per.values() if all(v))
+        s['gaps_three_plus'] = sum(1 for v in per.values() if sum(v) >= 3)
+        for (name, _), n in zip(props, tot):
+            s['gaps_col_' + slug(name)] = n
+        s['gaps_concealed_and_tested'] = sum(1 for v in per.values() if v[0] and v[3])   # privacy and security in one design
+        s['screened_all'] = s['screened'] + s['auto_focus'] + s['rs1_tool_screened']      # V112: all records screened, as in Fig. 3
+        s['gaps_one_or_none'] = sum(1 for v in per.values() if sum(v) <= 1)
+        cl = json.loads((B / 'cites.json').read_text(encoding='utf-8'))
+        cl['gaps_max_designs'] = sorted(k for k, v in per.items() if sum(v) == s['gaps_max'])
+        cl['gaps_concealed_and_tested'] = sorted(k for k, v in per.items() if v[0] and v[3])
+        for i, (name, _) in enumerate(props):
+            cl['gaps_col_' + slug(name)] = sorted(k for k, v in per.items() if v[i])
+        cl['gaps_rows'] = {k: dict(zip([slug(n) for n, _ in props], v)) for k, v in per.items()}
+        (B / 'cites.json').write_text(json.dumps(cl, indent=1), encoding='utf-8')
+        import figures_v102                                                 # V102: the problem figure and the designs by the role of the blockchain
+        figures_v102.main(groups, prim)
+    # ---- V102: the supplementary search with ledger and zero-knowledge terms (S-ZK), disclosed in the Limitations: its
+    # candidates, the reports the author kept at title and abstract, and the full-text assessment of 8 December 2026
+    szk = ROOT / 'search-ppml' / 'evidence' / 'szk-search'
+    if (szk / 'fulltext-assessment' / 'FULLTEXT-DECISIONS-S-ZK-2026-12-08.csv').exists():
+        dec = D.read(szk / 'AUTHOR-DECISIONS-S-ZK.csv')
+        ft = D.read(szk / 'fulltext-assessment' / 'FULLTEXT-DECISIONS-S-ZK-2026-12-08.csv')
+        s['szk_candidates'] = len(dec)
+        s['szk_kept'] = sum(1 for r in dec if r['decision'] == 'INCLUDE')
+        s['szk_assessed'] = len(ft)
+        s['szk_not_retrieved'] = s['szk_kept'] - s['szk_assessed']
+        s['szk_eligible_designs'] = sum(1 for r in ft if r['vetted_decision'] == 'INCLUDE' and r['type'] == 'primary')
+        s['szk_eligible_surveys'] = sum(1 for r in ft if r['vetted_decision'] == 'INCLUDE' and r['type'] == 'secondary')
+        s['szk_excluded'] = sum(1 for r in ft if r['vetted_decision'] == 'EXCLUDE')
     (B / 'stats.json').write_text(json.dumps(s, indent=1, ensure_ascii=False), encoding='utf-8')
     caps = {'roadmap': 'Roadmap of the review: from each question\'s data items, through the sections that answer it, to the open issue, the condition and the part of the agenda that takes it up',
             'years': 'Included studies per year, with the designs that test a named attack and those that measure a cost on device-class hardware',
             'sq1_costs': 'Evaluation of the designs: (a) where they measured a cost; (b) where they were evaluated; (c) the largest scale they report',
-            'sq2_privacy': 'Privacy and trust in the designs: (a) privacy mechanisms, and those concealing the update from the aggregator; (b) what the ledgers hold; (c) the parties still trusted',
-            'sq3_checks': 'What the designs check, and whether the checking party sees the update; each design is counted once, under the most it checks',
+            'sq2_privacy': 'Privacy and trust in the designs: (a) privacy-preserving techniques, and those concealing the update from the aggregator; (b) what the ledgers store; (c) the parties still trusted',
+            'sq3_checks': 'What the designs verify, and whether the verifying party observes the update; each design is counted once, under the strongest check it performs',
             'survey_coverage': 'Subjects treated by each included survey, graded as in {{TAB:surveys_v68}}',
             'prim_coverage': 'What each design shows towards the three conditions, graded Yes, Partial or No from its record, with the number of designs graded Yes',
             'design': 'Reference design of the agenda in three layers: gateways train on their own data and send each update, with their model\'s answers on labelled test rows, as secret shares; validators mark the answers and sum the updates jointly, seeing neither whole; the ledger records fingerprints and verdicts only. A clean-label backdoor passes the test and stays open.',
             'prisma': 'Identification, screening and inclusion of the studies, as the PRISMA 2020 flow with both searches combined',
-            'architecture': 'Where learning, privacy protection, checking and the ledger sit on the tiers of an NG-IoT deployment, and where the threats come in',
-            'threats': 'Threats the designs address, and those for which they report a test of the design by an attack, with the attacks on the learning apart from the properties of the system.'}
+            'architecture': 'Where learning, privacy protection, verification and the ledger sit on the tiers of the NG-IoT, and where threats arise',
+            'threats': 'Threats addressed by the designs and threats tested experimentally',
+            'problem': 'Federated learning with one aggregator: hiding the updates also hides poisoning, and checking them exposes every update',
+            'roles': 'The included designs by the main role of the blockchain, with what each group conceals and tests'}
     for folder in (os.environ.get('PPML_PARTS_NAME', 'parts-v78'),):      # the version being built; delivered versions are never rebuilt in place
         d = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / folder
         if d.is_dir():

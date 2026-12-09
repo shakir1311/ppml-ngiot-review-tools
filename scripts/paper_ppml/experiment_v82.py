@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Table, figures and captions of the preliminary experiment in Section VII-B (paper V82 onwards), computed from the run records
+"""Table, figures and captions of the preliminary experiment in Section VII-A (VII-B from V82 to V97), computed from the run records
 under experiments/ and never typed by hand: build/tables/experiment_attacks.md (the attack set, two runs per point, from
 experiments/fl-bc-ids-attacks/runs/ATTACKS-CICIOV2024.csv), build/tables/experiment_setup.md (the conditions, for the supporting document), build/figures/sweep.png (the scale sweep, from
 experiments/fl-bc-ids/runs/SWEEP-CICIOV2024.csv) and build/figures/anchorcheck.png (the probe check on the committed anchor
@@ -51,8 +51,8 @@ def attack_table():
                widths=[40, 20, 20, 20],
                note='Two RSUs of 16 vehicles each, the Sybils added to them and the backdoor\'s attackers among them; two runs per setting (run 1 / run 2). '
                     'Attack flows passed: share of the test attack rows called benign. Backdoor success: among the attack rows the clean federated model '
-                    'still detects with the trigger, the share the attacked model passes. Probe check: attackers whose recall on the labelled attack probes '
-                    'falls below every honest vehicle\'s.')
+                    'still detects with the trigger, the share the attacked model passes. Probe check: attackers whose recall on the attack rows among the probes, '
+                    'test rows with known labels, falls below every honest vehicle\'s.')   # V98: the table now precedes the agenda, so its note defines the probes
     D.md_table('experiment_attacks_full', 'FL-BC-IDS as released under two published attack protocols on CICIoV2024, every column recorded',
                ['Attack', 'Attackers per RSU', 'Admitted, proofs', 'Attack flows passed', 'Backdoor success', 'Probe check'], out, note='Two RSUs of 16 vehicles each, the Sybils added to them and the backdoor\'s attackers among them; two runs per setting (run 1 / run 2). Admitted: attackers admitted and the proofs of the anchors\' aggregation verified. Attack flows passed: share of the test attack rows called benign (clean pipeline: 8% in both runs). Backdoor success: among the attack rows the clean federated model still detects with the trigger, the share the attacked model passes. Probe check: attackers whose recall on the labelled attack probes falls below every honest vehicle\'s.')
     return out
@@ -168,7 +168,7 @@ def setup_table():
         ['Attack protocols', f'FoolsGold Sybil label flipping (code commit {commit("experiments/fl-bc-ids-attacks/sources/foolsgold")}, MIT): 1 and 5 Sybils added to 16 honest vehicles per RSU, each Sybil a copy of the attack rows of one honest-sized share relabelled benign. Severi et al. clean-label backdoor (code commit {commit("experiments/fl-bc-ids-attacks/sources/malwarebackdoors")}, MIT): one payload-byte trigger chosen by their combined SHAP strategy from a clean model trained on the training set, written into benign rows amounting to 1% and 4% of the training set, held by 4 of the 16 vehicles per RSU; two runs per setting'],
         ['Measures', 'the runner\'s own global-ensemble metrics on the test split; FoolsGold\'s target attack rate; Severi\'s success accounting against the clean federated model as the reference; the probe check: each vehicle\'s committed predictions on 64 validation rows scored against their labels; FoolsGold\'s similarity test on the same vectors'],
     ]
-    D.md_table('experiment_setup', 'The conditions of the first experiment (Section VII-B): code, machine, environments, data, settings, the sweep, the attack protocols and the measures.', ['Item', 'Setting'], rows)
+    D.md_table('experiment_setup', 'The conditions of the first experiment (Section VII-A): code, machine, environments, data, settings, the sweep, the attack protocols and the measures.', ['Item', 'Setting'], rows)
     return rows
 
 

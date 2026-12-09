@@ -31,6 +31,8 @@ ICONS = {
     'measured': 'timer', 'compared': 'scales', 'run_on': 'cell-tower',
     'people': 'users-three', 'research': 'flask',
     'backdoor': 'door', 'zk_proofs': 'key', 'erasure': 'trash',
+    # the Research Design Plan's reference figure (scripts/rdp/rdp_diagram.py), 1 December 2026
+    'commit': 'lock-key', 'challenge': 'shuffle', 'wired': 'plugs-connected', 'repeat': 'arrows-clockwise',
 }
 
 

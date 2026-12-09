@@ -30,7 +30,7 @@ import paper_look as L                                                  # noqa: 
 SECTIONS = [('S1. The search strings', 'strings_full', 'The string of each search, with the IEEE Xplore queries combined into one.'),
             ('S2. The eligibility criteria as recorded', 'criteria', 'The inclusion (IC) and exclusion (EC) criteria as recorded and applied at screening and at full text, with their codes; the paper gives them in plain words.'),
             ('S3. The designs against the three conditions', 'conditions', 'Every included design graded on the three conditions of the agenda, in the order of the coverage grid of the paper.'),
-            ('S4. The set-up of the first experiment', 'experiment_setup', 'The conditions under which the two released designs were run for Section VII-B.'),
+            ('S4. The set-up of the first experiment', 'experiment_setup', 'The conditions under which the two released designs were run for Section VII-A.'),
             # V95: the tables behind the result charts, and the full forms of the tables the paper prints shortened
             ('S5. The included designs with every recorded tag', 'chars_primary_full', 'Every included design with its year, setting, enablers, privacy mechanisms, ledger type, the checks it performs and the attacks it tests, every recorded tag included; Section V-A gives the same table without the enablers and without the tags recorded as "other".'),
             ('S6. Included studies per year', 'years_v68', 'The counts drawn in {{FIG:years}}.'),
@@ -42,7 +42,29 @@ SECTIONS = [('S1. The search strings', 'strings_full', 'The string of each searc
             ('S12. Threats the designs address, every threat recorded', 'threats_full', 'Every threat the designs address, including the three outside the study questions that Section V-E leaves out: a single point of failure, tampering with records or models, and Byzantine validators or committee members.'),
             ('S13. How the designs are evaluated', 'evaluation', 'Where the designs were evaluated, the largest scale they report, the baselines they compare and the code they release, with the studies behind every count; {{FIG:sq1_costs}}(b) and (c) draw the environment and the scale.'),
             ('S14. The three conditions, and the designs meeting each', 'gap3', 'The designs meeting each condition of the agenda (Section VI-B), whose counts {{FIG:prim_coverage}} gives under its grid.'),
-            ('S15. The first experiment, every column recorded', 'experiment_attacks_full', 'The outcomes of the attack runs of Section VII-B with every column recorded, the attackers admitted and the aggregation proofs verified included.')]
+            ('S15. The first experiment, every column recorded', 'experiment_attacks_full', 'The outcomes of the attack runs of Section VII-A with every column recorded, the attackers admitted and the aggregation proofs verified included.')]
+
+
+# V101 (the standard rewrite of 2 December 2026): the paper carries no conditions, agenda or first experiment, so their tables
+# leave the supporting document and the rest are renumbered; the subtitle and introduction follow the paper
+DROPPED_V101 = {'conditions', 'experiment_setup', 'gap3', 'experiment_attacks_full'}
+V101_INTROS = {'chars_primary_full': 'Every included design with its year, setting, enabling technologies, privacy-preserving techniques, ledger type, the verification it performs and the attacks it tests, every recorded category included; Section V-A gives the same table without the enabling technologies and without the categories recorded as "other".',
+               'privacy': 'The designs using each privacy-preserving technique and those in which it conceals the update from the aggregator, with the studies behind every count, as drawn in {{FIG:sq2_privacy}}(a).',
+               'ledger': 'The type of each ledger, what it does and what it stores, with the studies behind every count; {{FIG:sq2_privacy}}(b) draws what the ledgers store.',
+               'checks': 'Each design under the strongest check it performs and whether the verifying party observes the update, as drawn in {{FIG:sq3_checks}}, with the parties that verify and the studies behind every count.',
+               'threats_full': 'Every threat the designs address, including the three that Section V-E leaves out: a single point of failure, tampering with records or models, and Byzantine validators or committee members.'}
+
+
+def sections(version):
+    if int(version) < 101:
+        return SECTIONS
+    out = []
+    for head, key, intro in SECTIONS:
+        if key in DROPPED_V101:
+            continue
+        title = re.sub(r'^S\d+\. ', '', head).replace('Privacy mechanisms', 'Privacy-preserving techniques').replace('check, and whether the checker sees', 'verify, and whether the verifying party observes').replace('every recorded tag', 'every recorded category')
+        out.append((f'S{len(out) + 1}. {title}', key, V101_INTROS.get(key, intro)))
+    return out
 
 
 def numbering(version):
@@ -69,11 +91,17 @@ def main(version):
     num = numbering(version)
     figs = json.loads((B / f'BUILD-REPORT-V{version}.json').read_text(encoding='utf-8'))['figures']
     fig = lambda t: re.sub(r'\{\{FIG:(\w+)\}\}', lambda m: f'Fig. {figs[m.group(1)]}', t)
-    md = ['---', 'title: "Supporting Document"', 'subtitle: "Privacy Preserving Machine Learning in Next Generation IoT (NG-IoT) Security: A Systematic Review"', '---', '',
-          'The search strings, the eligibility criteria, the grading of every included design against the three conditions of the agenda, the set-up and '
-          'the full outcomes of the first experiment, and the full tables behind the result charts of the paper, with the studies behind every count. '
-          'Citations in square brackets carry the numbers of the paper\'s reference list.', '']
-    for i, (head, key, intro) in enumerate(SECTIONS, 1):
+    if int(version) >= 101:
+        md = ['---', 'title: "Supporting Document"', 'subtitle: "Blockchain-Based Privacy-Preserving Machine Learning for Next-Generation IoT Security: A Systematic Review"', '---', '',
+              'The search strings, the eligibility criteria as recorded, and the full tables behind the result charts of the paper, with the studies '
+              'behind every count. Citations in square brackets carry the numbers of the paper\'s reference list.', '']
+    else:
+        md = ['---', 'title: "Supporting Document"', 'subtitle: "Privacy Preserving Machine Learning in Next Generation IoT (NG-IoT) Security: A Systematic Review"', '---', '',
+              'The search strings, the eligibility criteria, the grading of every included design against the three conditions of the agenda, the set-up and '
+              'the full outcomes of the first experiment, and the full tables behind the result charts of the paper, with the studies behind every count. '
+              'Citations in square brackets carry the numbers of the paper\'s reference list.', '']
+    SECS = sections(version)
+    for i, (head, key, intro) in enumerate(SECS, 1):
         t = (B / 'tables' / f'{key}.md').read_text(encoding='utf-8')
         t = re.sub(r'^Table: ', f'Table: Table S{i}. ', t, count=1, flags=re.M)
         md += [f'# {head}', '', fig(intro), '', cite(t, num), '']
@@ -87,7 +115,7 @@ def main(version):
     look = L.render(src, out)
     if look.get('styles_not_in_look'):
         print('paragraph styles the shared look does not set (add them to paper_look.py):', look['styles_not_in_look'])
-    print(f'written {out.name}: {len(SECTIONS)} tables')
+    print(f'written {out.name}: {len(SECS)} tables')
 
 
 if __name__ == '__main__':

@@ -231,7 +231,7 @@ def main(version, date=None):
         body.append('<h2 id="tables">Table headings</h2><table class="s"><colgroup><col class="b"><col class="a"><col class="g"></colgroup><tr><th>V' + str(prev) + '</th><th>V' + str(version) + '</th><th>Table</th></tr>' +
                     ''.join(f'<tr><td>{html.escape(" | ".join(a))}</td><td>{html.escape(" | ".join(b))}</td><td>{lab}</td></tr>' for lab, a, b in th) + '</table>')
     h = [f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wording changes in V{version}</title><style>{CSS}</style></head><body>',
-         f'<h1>Wording changes in V{version}, against V{prev}</h1><div class="meta">{date} · V{prev} is the version the supervisory committee reviewed; V{version} answers that review.</div>',
+         f'<h1>Wording changes in V{version}, against V{prev}</h1><div class="meta">{date} · ' + ('V90 is the version the supervisory committee reviewed; V91 answers that review.' if prev == 90 else f'the changes made in V{version} since V{prev}.') + '</div>',
          f'<div class="why">Every sentence of V{version} that differs from V{prev}, section by section. A paragraph is marked <b>rewritten</b> when most of its sentences are new, '
          f'<b>revised</b> when its sentences were edited. For each changed sentence the V{prev} text is on the left and the V{version} text in the middle '
          '(deleted words struck through, inserted words underlined), with the guidance it applies on the right. Unchanged sentences are not shown. '

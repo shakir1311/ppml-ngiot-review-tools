@@ -66,16 +66,18 @@ exp['Code available'] = {k for k in PRIM if tags(k, 'code') == ['yes']}
 check_rows('evaluation', exp)
 # surveys_v68: every cell against the sheet
 head, rows = table('surveys_v68'); COLS = ['fabric', 'privacy', 'trust', 'regulation', 'poisoning', 'malicious_fake', 'free_riding']
+SHOWN = [c for c in COLS if c != 'privacy']   # V112: the privacy column (all Yes) is not shown
 M = {'subject': 'Yes', 'mentioned': 'Partial', 'absent': 'No'}
 seen = set()
 for r in rows:
     if not ids_in(r[0]):                                   # the last row is this review (V75): all Yes by construction, not a survey
-        if r[0] != 'This review' or r[2:] != ['Yes'] * len(COLS): problems.append(f'surveys_v68: unexpected row {r[:2]}')
+        if r[0] != 'This review' or r[2:] != ['Yes'] * len(SHOWN): problems.append(f'surveys_v68: unexpected row {r[:2]}')
         continue
     k = next(iter(ids_in(r[0]))); seen.add(k)
-    want = [M.get((tags(k, c) or [''])[0], '?') for c in COLS]
+    want = [M.get((tags(k, c) or [''])[0], '?') for c in SHOWN]
     if r[2:] != want: problems.append(f'surveys_v68: {k}: table {r[2:]} ≠ sheets {want}')
 if seen != set(SEC): problems.append(f'surveys_v68: surveys listed {len(seen)} ≠ {len(SEC)}')
+if any((tags(k, 'privacy') or [''])[0] != 'subject' for k in SEC): problems.append('surveys_v68: a survey does not treat privacy, so the privacy column must be shown')
 _st = json.loads((pathlib.Path(__file__).resolve().parents[2] / 'myliteraturereviewpaper' / 'ppml2026' / 'build' / 'stats.json').read_text(encoding='utf-8'))
 for f in COLS:                                             # the sv_* numbers quoted in Section II against the sheets
     for grade, word in (('subject', 'yes'), ('mentioned', 'partial'), ('absent', 'no')):

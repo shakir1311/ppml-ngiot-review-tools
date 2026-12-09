@@ -103,12 +103,13 @@ def caption_positions(pdf):
     import html as H
     xml = subprocess.run(['pdftotext', '-bbox', str(pdf), '-'], capture_output=True, text=True).stdout
     out = []
+    widths = [float(w) for w in re.findall(r'<page width="([\d.]+)"', xml)]
     for pg, page in enumerate(re.findall(r'<page [^>]*>(.*?)</page>', xml, flags=re.S), 1):
         words = [(float(x), float(y), H.unescape(w)) for x, y, w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>([^<]*)</word>', page)]
         for i, (x, y, w) in enumerate(words[:-1]):
             nxt = words[i + 1][2]
             if w in ('FIGURE', 'TABLE') and re.fullmatch(r'\d+\.', nxt):
-                out.append((w, int(nxt[:-1]), pg, x, y, ' '.join(t for _, _, t in words[i + 2:i + 8])))
+                out.append((w, int(nxt[:-1]), pg, x, y, ' '.join(t for _, _, t in words[i + 2:i + 8]), widths[pg - 1] if pg <= len(widths) else 612.0))
     return out
 
 
@@ -125,19 +126,20 @@ def caption_order(pdf, version):
     caps = caption_positions(pdf)
     bad = []
     seen = {}
-    for kind, n, pg, x, y, words in caps:
+    half = {}
+    for kind, n, pg, x, y, words, pw in caps:
+        half[pg] = pw / 2                                               # V98: the page's own width (IEEE Access: 576 pt), not letter's 612
         if (kind, n) in seen:
             continue                                                    # a "(continued)" piece repeats the number
         seen[(kind, n)] = (pg, x, y)
         w = want.get((kind, n))
         if w is None or not norm(w).startswith(norm(words)[:12]) and not norm(words).startswith('continued'):
             bad.append(f'{kind.title()} {n} is captioned "{words[:40]}…", the paper\'s {kind.lower()} {n} is "{(w or "missing")[:40]}…"')
-    half = 306                                                          # half of the A4/letter page width in points
     for kind in ('FIGURE', 'TABLE'):
         nums = sorted(n for k, n in seen if k == kind)
         for a, b in zip(nums, nums[1:]):
             pa, xa, ya = seen[(kind, a)]; pb, xb, yb = seen[(kind, b)]
-            if pb < pa or (pb == pa and yb < ya - 5 and not (xa < half <= xb)):
+            if pb < pa or (pb == pa and yb < ya - 5 and not (xa < half[pa] <= xb)):
                 bad.append(f'{kind.title()} {b} is set before {kind.title()} {a} (page {pb} against page {pa})')
     return bad
 

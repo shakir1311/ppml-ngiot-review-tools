@@ -71,7 +71,8 @@ mechanisms_used = lambda sh: {m for m in L(sh, 'P2', 'mechanisms') if not (str(m
 DP_LAW = re.compile(r'\bGDPR\b|General Data Protection|\bCCPA\b|\bCPRA\b|\bHIPAA\b|\bPIPL\b|\bPIPEDA\b|\bLGPD\b|\bPDPA\b|\bEDPB\b|data protection', re.I)
 IS_OTHER = lambda x: str(x) == 'other' or str(x).startswith('other:')     # not 'other-participants' (claims audit V38)
 # the updates themselves are hidden from the party that aggregates (P2.hidden_from server-aggregator, for a design that protects its updates)
-hides_updates_from_aggregator = lambda sh: 'updates' in L(sh, 'P2', 'protects') and 'server-aggregator' in L(sh, 'P2', 'hidden_from')
+hides_updates_from = lambda sh, party: 'updates' in L(sh, 'P2', 'protects') and party in L(sh, 'P2', 'hidden_from')   # the updates themselves
+hides_updates_from_aggregator = lambda sh: hides_updates_from(sh, 'server-aggregator')
 network_own = lambda sh: V(sh, 'P1', 'network_measured') == 'yes' and V(sh, 'P1', 'network_measured_own') is not False
 protects_updates = lambda sh: 'updates' in L(sh, 'P2', 'protects') and bool(mechanisms_used(sh))   # protected from some party
 O = lambda x: 'other' if IS_OTHER(x) else x          # every "other: …" value counts as one category in tables
@@ -102,7 +103,7 @@ ABBREVIATIONS = [    # every abbreviation the review may use: (short form, long 
     ('UAV', 'unmanned aerial vehicle'), ('ZKP', 'zero-knowledge proof'),
     ('zk-SNARK', 'zero-knowledge succinct non-interactive argument of knowledge')]
 # label families: numbered codes explained where first used (e.g. "inclusion criterion IC3"), listed, not spelled out as "(IC)"
-LABEL_FAMILIES = {'C1–C3': r'C[1-3](?![0-9a-c])', 'EC1–EC9': r'EC\d', 'IC1–IC7': r'IC\d', 'QA1–QA6': r'QA\d', 'QS1–QS4': r'QS\d'}
+LABEL_FAMILIES = {'RQ1–RQ4': r'RQ[1-4]', 'C1–C3': r'C[1-3](?![0-9a-c])', 'EC1–EC9': r'EC\d', 'IC1–IC7': r'IC\d', 'QA1–QA6': r'QA\d', 'QS1–QS4': r'QS\d'}
 
 
 def cites(ids):
@@ -158,6 +159,10 @@ def stats(S, fin):
     count('prot', prim, 'P2', 'protects')
     count('hid', prim, 'P2', 'hidden_from')
     s['hid_server_aggregator'] = sum(1 for sh in prim.values() if hides_updates_from_aggregator(sh))   # the updates themselves (claims audit V39)
+    # the text says "the updates are concealed from the ledger's nodes … from an outside attacker": the same rule (V98; the count of
+    # any item hidden from the ledger's nodes was 30, of the updates themselves 25; Docs/PAPER-FLOW-READ-V97-V2-2026-12-02.html)
+    s['hid_ledger_nodes'] = sum(1 for sh in prim.values() if hides_updates_from(sh, 'ledger-nodes'))
+    s['hid_external_attacker'] = sum(1 for sh in prim.values() if hides_updates_from(sh, 'external-attacker'))
     s['mech_two_or_more'] = sum(len(mechanisms_used(sh) - {'encryption-in-transit-only', 'pseudonyms-anonymity'}) >= 2 for sh in prim.values())
     count('ledger', prim, 'P3', 'ledger')
     count('platform', prim, 'P3', 'platform')
@@ -300,16 +305,19 @@ def cite_lists(S, fin):
 
 
 
+# V112: the checks recorded only as "other" (P4 checked), named in Table III from the records' own words
+OTHER_CHECKED = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity'}
+
 # ------------------------------------------------------------------ quality appraisal (Yes 1, Partial 0.5, No 0)
 QA_PRIMARY = [('QA1', 'Is the evaluation run on named data sets?'), ('QA2', 'Is the design compared with named baselines?'),
-              ('QA3', 'Does it report a test, by an attack, of each attack on the learning or on privacy that it claims to counter?'),
+              ('QA3', 'Does it test every attack on the learning or on privacy that it claims to counter?'),
               ('QA4', 'Does it report a cost measured on device-class hardware or over a network link?'),
               ('QA5', 'Does it give a link to its code?'), ('QA6', 'Are its claims, values and results reported consistently?')]
 QA_SECONDARY = [('QS1', 'Are the databases searched named?'), ('QS2', 'Is the period covered stated?'),
                 ('QS3', 'Is the number of studies reviewed stated?'), ('QS4', 'Does the survey state its own limitations?')]
 QA_DESCRIPTION = {
     'QA1': 'Yes: at least one named data set; Partial: data sets described but none named; No: no data set.',
-    'QA2': 'Yes: at least one named scheme compared with; No: none.',
+    'QA2': 'Yes: compared with at least one named scheme; No: none.',
     'QA3': 'Yes: the study reports an experiment or simulation that runs every attack on the learning or on privacy it claims to counter; Partial: some of them; No: none reported, or none claimed.',
     'QA4': 'Yes: the study reports a cost of the design measured on device-class hardware or over a network link; Partial: a network link measured for a baseline only; No: neither reported.',
     'QA5': 'Yes: the study gives a link to its code; No: no link given.',
@@ -932,7 +940,7 @@ def tables(S, fin, s, md_table):
             continue
         nd = [k for k in te if t in ATTACK_NOT_DESCRIBED.get(k, set())]
         rows.append([name, f'{len(cl)} {cites(cl)}', f'{len(te)} {cites(te)}' + (f' (attack not described: {cites(nd)})' if nd else ''),
-                     t, f'{len(te)} ' + ', '.join(([cites([k for k in te if k not in nd])] if len(nd) < len(te) else []) + [f'{cites([k])}†' for k in sorted(nd)]) if te else f'{len(te)} –'])
+                     t, f'{len(te)} ' + ', '.join(([cites([k for k in te if k not in nd])] if len(nd) < len(te) else []) + [f'{cites([k])}†' for k in sorted(nd)]) if te else '0'])
     md_table('threats_full', 'Threats the designs address, and those they report a test against, every threat recorded',
              ['Threat', 'Addressed', 'Test reported'], [r[:3] for r in rows], widths=[24, 46, 30])
     md_table('threats', 'Threats the designs address, and those they report a test against',
@@ -1016,6 +1024,12 @@ def tables(S, fin, s, md_table):
     md_table('chars_primary_full', 'Characteristics of the included designs, with every recorded tag',
              ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'], rows, widths=[10, 6, 14, 11, 17, 12, 16, 14])
     drop_other = lambda c: ', '.join(x for x in c.split(', ') if x != 'other') or c    # "other" says nothing beside a named tag (V95)
+    no_comm = lambda c: ', '.join(x for x in c.split(', ') if x != 'communication network') or c   # V112: the network is not a setting of its own
+    short_rows = []
+    for r in rows:
+        cells = [drop_other(c) for c in r[4:]]
+        if cells[2] == 'other' and r[0][2:-1] in OTHER_CHECKED:          # V112: a check recorded only as "other" is named
+            cells[2] = OTHER_CHECKED[r[0][2:-1]]
+        short_rows.append([r[0], r[1], no_comm(r[2])] + cells)
     md_table('chars_primary', 'Characteristics of the included designs',
-             ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'],
-             [[r[0], r[1], r[2]] + [drop_other(c) for c in r[4:]] for r in rows], widths=[11, 6, 16, 19, 13, 19, 16])
+             ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'], short_rows, widths=[11, 6, 16, 19, 13, 19, 16])

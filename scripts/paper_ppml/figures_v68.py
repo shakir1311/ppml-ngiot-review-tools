@@ -39,17 +39,17 @@ def roadmap(s):
     widest line of each column measured in Helvetica Neue at 26 px (Pillow) plus 16 px a side, the headings on two lines, so
     every line fits its box (check_figures.py tests it) and the text prints at 8.2 pt on the 1,593-px canvas"""
     S = 26
-    rows = [('SQ1 Fabric and cost', ['settings · enablers · tiers', 'costs and where measured'], F.BLUE, F.BLUE_XL, 'IV-A · V-C',
+    rows = [('SQ1 Fabric and cost', ['settings · enablers · tiers', 'costs and where measured'], F.BLUE, F.BLUE_XL, 'II-A · V-C',
              ['1) Costs measured where', 'they would be paid:', 'on the fabric'], 'C1', ['1  Prototype', 'NG-IoT fabric']),
-            ('SQ2 Privacy and the ledger', ['mechanisms · hidden from whom', 'ledger · trusted parties', 'data-protection law'], F.VIOLET, F.VIOLET_L, 'IV-B, IV-C · V-D',
+            ('SQ2 Privacy and the ledger', ['mechanisms · hidden from whom', 'ledger · trusted parties', 'data-protection law'], F.VIOLET, F.VIOLET_L, 'II-B, II-C · V-D',
              ['2) Updates hidden from', 'every party that checks', 'or aggregates'], 'C2', ['2  PPML approach', 'with a blockchain']),
-            ('SQ3 Security and evidence', ['checks · threats claimed', 'and tested · defences', 'evaluation'], F.RED, F.RED_L, 'IV-D · V-E',
+            ('SQ3 Security and evidence', ['checks · threats claimed', 'and tested · defences', 'evaluation'], F.RED, F.RED_L, 'II-D · V-E',
              ['3) Tests of the design', 'against the named', 'attacks'], 'C3', ['3  Security', 'evaluation'])]
     W, b = 1593, []
     xs, ws = [16, 484, 719, 1072, 1317], [444, 211, 329, 221, 260]
-    for t, x, w in (('I Introduction: the problem', 16, 416), ('II Related surveys', 450, 307), ('III Method', 775, 212), ('V Results, one subsection per question', 1005, 572)):
+    for t, x, w in (('I Introduction', 16, 228), ('II Background', 262, 236), ('III Related surveys', 516, 290), ('IV Method', 824, 188), ('V Results, one subsection per question', 1030, 547)):   # V98: the new order of the sections
         b.append(F.box(x, 14, w, 50, [t], fill=FG.GOLD, stroke=FG.GOLD_EDGE, size=S, weight='bold'))
-    for x, w, h in zip(xs, ws, [['Question and', 'data items'], ['Background', '· answer'], ['Open issue', '(VI-A)'], ['Gap condition', '(VI-B)'], ['Deliverable', '(VII-A)']]):
+    for x, w, h in zip(xs, ws, [['Question and', 'data items'], ['Background', '· answer'], ['Open issue', '(VI-A)'], ['Gap condition', '(VI-B)'], ['Objective', '(VII-B)']]):
         b.append(F.text(x + w / 2, 112, h, S, 'bold', fill=F.INK2))
     y0, rh, step = 160, 150, 170
     for i, (q, items, c, cl, secs, issue, cond, deliv) in enumerate(rows):
@@ -64,7 +64,7 @@ def roadmap(s):
         b.append(F.arrow(xs[3] + ws[3], y + rh / 2, xs[4], y + rh / 2))
         b.append(F.box(xs[4], y, ws[4], rh, deliv, fill=F.GREY_L, stroke=F.INK2, size=S, weight='bold'))
     yb = y0 + len(rows) * step + 4
-    for t, x, w in (('VI Discussion: what remains to be shown', 16, 631), ('VII Agenda and limitations', 665, 446), ('VIII Conclusion · Appendix', 1129, 448)):
+    for t, x, w in (('VI Discussion: what remains to be shown', 16, 560), ('VII Experiment, agenda and limitations', 594, 540), ('VIII Conclusion · Appendix', 1152, 425)):
         b.append(F.box(x, yb, w, 50, [t], fill=FG.GOLD, stroke=FG.GOLD_EDGE, size=S, weight='bold'))
     FG.record('roadmap', kind='schematic')
     return F.render('roadmap', W, yb + 64, ''.join(b))
@@ -194,7 +194,7 @@ def design_grid(S, prim, refs, year):
 
 
 def design(s):
-    """the reference design of the agenda (Section VII-A) as a layered architecture in the manner of the included surveys'
+    """the reference design of the agenda (Section VII-B from V98) as a layered architecture in the manner of the included surveys'
     architecture figures and the author's example: three stacked layers (gateways, validators, ledger) named at the right,
     each party an icon with a short label, hollow block arrows between the layers with what goes up and down beside them,
     the validators as a mesh of nodes, the open element as one callout; free icons (Tabler, MIT)"""
@@ -249,7 +249,7 @@ def design(s):
     b.append(block(560, 294, ['a small group of gateways that', 'mark the test answers and add up', 'the updates, all on secret shares,', 'so that none sees either whole', '(SMPC, C2)'], 17))
     b.append(f'<rect x="420" y="412" width="296" height="68" rx="10" fill="#ffffff" stroke="{RED}" stroke-width="1.8" stroke-dasharray="7,5"/>')
     b.append(I.icon('alert-triangle', 430, 426, 40, RED))
-    b.append(block(594, 424, ['Open: a hidden backdoor', 'passes the test (Section VII-B)'], 16, 'normal', RED))
+    b.append(block(594, 424, ['Open: a hidden backdoor', 'passes the test (Section VII-A)'], 16, 'normal', RED))
     b.append(name(355, 'Validation layer', 'SMPC committee'))
     # arrows between the validators and the gateways
     b.append(block_arrow(375, 495, 560))

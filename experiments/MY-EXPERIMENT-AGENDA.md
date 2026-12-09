@@ -276,7 +276,8 @@ caption and the wording of deliverables 2 and 3 and Key Takeaways 2 are staged i
 
 Point 3 done (one seed; follow-ups listed under it, none run); the author chose (20 October 2026): the repeat of the attack set (done: r2, both runs recorded), the Section VII paragraph (fact skeleton
 in `myliteraturereviewpaper/ppml2026/FACTS-SECTION-VII-EXPERIMENT-V82.md`, the author writes), the design revision into the
-paper's agenda text (placement in the same skeleton), V82 (`PLAN-V82.md`), CSE-CIC-IDS2018 was then dropped (the author, 20 October 2026: the experiments stay on CICIoV2024). References from
+paper's agenda text (placement in the same skeleton), V82 (`PLAN-V82.md`). (A decision of 20 October 2026 to keep the experiments on CICIoV2024 alone was withdrawn by the author on
+1 December 2026: every experiment uses the published datasets of the design it reproduces or compares with.) References from
 outside the corpus are admitted for the experiment paragraph: the author downloads them and they join the corpus. Point 2
 (device-class runs) and free riding are parked by the author's choice. The portal (`bash experiments/portal.sh`) shows every run; the VM starts with
 `colima start -p flbcids` or `bash experiments/fl-bc-ids/env/build.sh`.
