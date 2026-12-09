@@ -52,7 +52,7 @@ REQUIRED_V101 = {
 REQUIRED_V102 = {
     'the method named (PRISMA 2020)': r'Preferred Reporting Items for Systematic Reviews and Meta-Analyses',
     'the size of the review (designs included)': r'of (?:\d+|\{\{N:primary\}\}) blockchain-based designs',
-    'the headline finding in words': r'privacy and security rarely (?:meet|come together)',          # V103: the author's answer 5
+    'the headline finding in words': r'privacy and security (?:rarely (?:meet|come together)|are rarely achieved together)',          # V103: the author's answer 5
     'security claimed more often than tested': r'claimed more often than it is tested|often claimed but not tested',   # V103: answer 6
     'denial of service stated as untested': r'none tests denial of service',
     'cost on resource-constrained devices stated': r'cost on resource-constrained devices',

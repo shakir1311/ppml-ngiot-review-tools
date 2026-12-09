@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Scan the prose of a built version of the PPML review for the writing rules of 15 October 2026 (CLAUDE.md): banned words;
+conversational forms (the global rule of 9 December 2026);
 preambles ("In this section", "This section"); contrastive pivots ("not X, but Y", "it is not X, it is Y"); rhetorical
 questions followed by an instruction; three sentences in a row of about the same length (within 15%); groups of three
 single words joined "A, B and C"; "moreover", "furthermore" and "in addition" above about two per 1,000 words (allowed
@@ -13,6 +14,9 @@ BANNED = re.compile(r'\b(delv\w*|tapestr\w*|testament|paramount|leverag\w*|multi
 PIVOT = re.compile(r"\b(it is|this is|that is|it's|that's) not [^.;]{2,60}?,? (it is|it's|but)\b|\bnot (only|just|merely) [^.;]{2,60}?,? but (also )?\b", re.I)
 PREAMBLE = re.compile(r'^(In this (section|paper|article|review)|This (section|paper|article) (will|describes|presents|discusses))', re.I)
 TRIAD = re.compile(r'\b(\w+), (\w+),? and (\w+)\b')
+# conversational forms (the author's global rule of 9 December 2026: never write in a conversational style; Dr Rathore's comment
+# that the writing read as conversational rather than academic)
+CONVERSATIONAL = re.compile(r"\b(lets?|letting|hides?|hidden|hiding|has to|have to|had to|is meant to|are meant to|was meant to|take over|takes over|go(?:es)? through|one by one|actually|come together|hard to|one way is|how well|is said to|are said to|also said to|a lot|lots of|big|huge|get|gets|got|kind of|sort of|pretty|really|basically|of course|the very|cannot tell|in its own terms|point to one|paid for|rebuild\w*|vouch\w*|well ahead of)\b", re.I)
 
 def main(v):
     text = (B / f'paper-V{v}.md').read_text(encoding='utf-8')
@@ -30,6 +34,7 @@ def main(v):
         sents = [x.strip() for x in re.split(r'(?<=[.!?])\s+(?=[A-Z0-9(])', p) if x.strip()]
         for i, x in enumerate(sents):
             for m in BANNED.finditer(x): out.append((sec, 'banned word', m.group(0), x))
+            for m in CONVERSATIONAL.finditer(x): out.append((sec, 'conversational', m.group(0), x))
             if PIVOT.search(x): out.append((sec, 'contrastive pivot', PIVOT.search(x).group(0), x))
             if PREAMBLE.search(x): out.append((sec, 'preamble', '', x))
             if x.endswith('?') and i + 1 < len(sents) and re.match(r'^(Try|Use|Do|Start|Make|Take|Run)\b', sents[i + 1]): out.append((sec, 'hook and answer', '', x))
