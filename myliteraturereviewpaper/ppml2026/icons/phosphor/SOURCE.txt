@@ -1,0 +1,1 @@
+Phosphor Icons, duotone weight, npm package @phosphor-icons/core@2.1.1 (MIT), copied from the Winter Conference poster (winter-conference-2026-poster/icons/phosphor/) for the figures drawn by scripts/paper_ppml/figures_v122.py.

@@ -266,6 +266,8 @@ def main():
         (B / 'cites.json').write_text(json.dumps(cl, indent=1), encoding='utf-8')
         import figures_v102                                                 # V102: the problem figure and the designs by the role of the blockchain
         figures_v102.main(groups, prim)
+        import figures_v122                                                 # V122: the problem and the organisation, in the poster's manner
+        figures_v122.build()
     # ---- V102: the supplementary search with ledger and zero-knowledge terms (S-ZK), disclosed in the Limitations: its
     # candidates, the reports the author kept at title and abstract, and the full-text assessment of 8 December 2026
     szk = ROOT / 'search-ppml' / 'evidence' / 'szk-search'
@@ -291,7 +293,8 @@ def main():
             'prisma': 'Identification, screening and inclusion of the studies, as the PRISMA 2020 flow with both searches combined',
             'architecture': 'Where learning, privacy protection, verification and the ledger sit on the tiers of the NG-IoT, and where threats arise',
             'threats': 'Threats addressed by the designs and threats tested experimentally',
-            'problem': 'Federated learning with one aggregator: concealing the updates also conceals poisoning, and verifying them exposes every update',
+            'problem': 'Federated learning with one aggregator: what can go wrong, the conflict between privacy and security, and what blockchain-based designs set out to provide',
+            'organisation': 'Organisation of the review: the sections, the four research questions with the subsections that answer them, and the synthesis',
             'roles': 'The included designs by the main role of the blockchain, with what each group conceals and tests'}
     for folder in (os.environ.get('PPML_PARTS_NAME', 'parts-v78'),):      # the version being built; delivered versions are never rebuilt in place
         d = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / folder
