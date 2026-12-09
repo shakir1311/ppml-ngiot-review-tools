@@ -827,8 +827,8 @@ def check_chars():
                 if want[4] == 'other' and k in OTHER_CHECKED_LABEL:      # V112: named in Table III
                     want[4] = OTHER_CHECKED_LABEL[k]
             report(key, k, r[1:], want)
-        report(key, 'columns', head, ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'] if key == 'chars_primary'
-               else ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'])
+        report(key, 'columns', head, ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'] if key == 'chars_primary'
+               else ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'])
         report(key, 'designs listed', seen, set(PRIM))
 
 

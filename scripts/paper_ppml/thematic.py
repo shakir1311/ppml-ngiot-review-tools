@@ -1022,7 +1022,7 @@ def tables(S, fin, s, md_table):
                      tags_short([m for m in L(sh, 'P2', 'mechanisms') if m in mechanisms_used(sh)]),
                      tags_short(L(sh, 'P3', 'ledger')), tags_short(L(sh, 'P4', 'checked')), tags_short(L(sh, 'P5', 'tested'))])
     md_table('chars_primary_full', 'Characteristics of the included designs, with every recorded tag',
-             ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'], rows, widths=[10, 6, 14, 11, 17, 12, 16, 14])
+             ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'], rows, widths=[10, 6, 14, 11, 17, 12, 16, 14])
     drop_other = lambda c: ', '.join(x for x in c.split(', ') if x != 'other') or c    # "other" says nothing beside a named tag (V95)
     no_comm = lambda c: ', '.join(x for x in c.split(', ') if x != 'communication network') or c   # V112: the network is not a setting of its own
     short_rows = []
@@ -1032,4 +1032,4 @@ def tables(S, fin, s, md_table):
             cells[2] = OTHER_CHECKED[r[0][2:-1]]
         short_rows.append([r[0], r[1], no_comm(r[2])] + cells)
     md_table('chars_primary', 'Characteristics of the included designs',
-             ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Checked', 'Attacks tested'], short_rows, widths=[11, 6, 16, 19, 13, 19, 16])
+             ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'], short_rows, widths=[11, 6, 16, 19, 13, 19, 16])

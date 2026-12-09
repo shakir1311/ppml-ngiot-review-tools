@@ -335,13 +335,13 @@ def declaration_tables():
         ['Registration and protocol', 'Registration: TBD. The protocol, search strings and eligibility criteria, with every '
                                       'refinement, are kept with the review records.'],
         ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records, '
-                              'and the scripts that compute every count, table and figure are maintained at <https://github.com/shakir1311/ppml-ngiot-review-tools> and archived at Zenodo under the MIT licence (DOI of all versions: <https://doi.org/10.5281/zenodo.23895401>, which resolves to the latest). The quotations of the papers and the database '
-                              'exports are not redistributed, under the publishers\' terms, and are available on request.'],
+                              'and the scripts that compute every count, table and figure are maintained at <https://github.com/shakir1311/ppml-ngiot-review-tools> and archived at Zenodo under the MIT licence (DOI of all versions: <https://doi.org/10.5281/zenodo.23895401>, which resolves to the latest version). The quotations of the papers and the database '
+                              'exports are not redistributed, in accordance with the publishers\' terms, and are available on request.'],
         ['Funding', 'TBD.'],
         ['Competing interests', 'TBD.']], widths=[22, 78])
     md_table('ai_use', 'Use of generative AI in the review', ['Stage', 'Use of the tool, and the check on it'], [
         ['Search', 'Drafted the search strings and the eligibility criteria and tested the strings against known studies; the reviewer approved them and ran every search.'],
-        ['Screening', 'Re-checked at title and abstract the records excluded under the pre-set rules or set aside by the focus rule, and screened the records of the supplementary search R-S1 that the main searches had not brought to screening. The reviewer assessed every report it flagged at full text and made every inclusion decision.'],
+        ['Screening', 'Re-checked at title and abstract the records excluded under the pre-set rules or set aside by the focus rule, and screened the records of the supplementary search R-S1 that had not been screened in the main searches. The reviewer assessed every report it flagged at full text and made every inclusion decision.'],
         ['Data extraction', 'Drafted the extraction answers with their page-cited quotations and the summaries of the studies; the reviewer verified every answer and quotation against the source.'],
         ['Analysis', 'Wrote the scripts that compute the counts, tables and figures from the extracted data; an independent script recomputes every table.'],
         ['Writing', 'Drafted the text of the manuscript; the authors reviewed it and are responsible for its content.']], widths=[14, 86])
