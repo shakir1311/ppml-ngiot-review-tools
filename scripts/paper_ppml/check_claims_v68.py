@@ -126,9 +126,9 @@ CLAIMS = [
  ('VI-B (V101): the three designs that verify an update without observing it are N004, N015 and n1640', c['cc_content_no'] == ['N004', 'N015', 'n1640']),
  ('VI-B (V101): only a few designs measured a cost over a network link', s['network_measured'] < P / 10),
  # V102: the claims of the story-first revision (8 December 2026)
- ('abstract/V-A/VII (V102): privacy and security rarely meet: no design has more than three of the six properties, none has all, '
+ ('abstract/V-A/VII (V102, V123): privacy and security rarely meet: no design has more than four of the six properties aligned with the RQs, none has all, '
   'and fewer than a quarter both conceal the update from the aggregator and test an attack',
-  s['gaps_max'] == 3 and s['gaps_all'] == 0 and s['gaps_concealed_and_tested'] < P / 4),
+  s['gaps_max'] == 4 and s['gaps_all'] == 0 and s['gaps_concealed_and_tested'] < P / 4),
  ('IV-D/V-A/VII (V102): most designs combine several techniques, but fewer than half conceal the update from the aggregating party',
   s['mech_two_or_more'] > P / 2 and s['hk_hidden'] < P / 2 and s['gaps_col_concealed'] == s['hk_hidden']
   and s['hk_hidden'] + s['hk_noised'] + s['hk_seen'] == P),
@@ -138,15 +138,17 @@ CLAIMS = [
  ('IV-B (V102): group 1 conceals the update from the aggregating party least often (concealed as Section III-E defines it)',
   s['grp1_hid'] / s['grp1_n'] < min(s['grp2_hid'] / s['grp2_n'], s['grp3_hid'] / s['grp3_n'])),
  ('IV-E (V102): the blockchain verifies the updates in a minority of designs', s['ledger_checks_updates'] < P / 2),
- ('IV-G (V102): no design has more than three properties; Kalapaaking et al. (N004) is the only one with three: concealed, checked unseen, attack tested',
-  s['gaps_max'] == 3 and c['gaps_max_designs'] == ['N004'] and c['gaps_rows']['N004']['concealed'] and c['gaps_rows']['N004']['verified_without_observation']
-  and c['gaps_rows']['N004']['attack_tested'] and sum(c['gaps_rows']['N004'].values()) == 3),
- ('IV-G (V102): independence from a trusted party, verification without observation and released code are the rarest properties, equal in count',
-  s['gaps_col_no_trusted_party'] == s['gaps_col_verified_without_observation'] == s['gaps_col_code']
+ ('IV-G (V123): no design has more than four of the six properties aligned with the RQs; Kalapaaking et al. (N004) is the only one with four: concealed, no personal data on the ledger, privacy-preserving verification, attack tested',
+  s['gaps_max'] == 4 and c['gaps_max_designs'] == ['N004'] and c['gaps_rows']['N004']['concealed']
+  and c['gaps_rows']['N004']['no_personal_data_on_the_ledger'] and c['gaps_rows']['N004']['privacy_preserving_verification']
+  and c['gaps_rows']['N004']['attack_tested'] and sum(c['gaps_rows']['N004'].values()) == 4),
+ ('IV-G (V123): independence from a trusted party and privacy-preserving verification are the rarest properties, equal in count',
+  s['gaps_col_no_trusted_party'] == s['gaps_col_privacy_preserving_verification']
   == min(v for k, v in s.items() if k.startswith('gaps_col_'))),
- ('IV-G (V102): the columns of the gap table agree with the counts the text gives elsewhere',
-  (s['gaps_col_no_trusted_party'], s['gaps_col_verified_without_observation'], s['gaps_col_attack_tested'], s['gaps_col_cost_on_device'], s['gaps_col_code'])
-  == (s['trusted_none'], s['cc_content_no'], s['primary'] - s['no_attack_tested'], s['where_device_class'], s['code_yes'])),
+ ('IV-G (V123): the columns of the gap map agree with the counts the text gives elsewhere',
+  (s['gaps_col_no_trusted_party'], s['gaps_col_privacy_preserving_verification'], s['gaps_col_attack_tested'], s['gaps_col_cost_on_device'],
+   s['gaps_col_no_personal_data_on_the_ledger'])
+  == (s['trusted_none'], s['cc_content_no'], s['primary'] - s['no_attack_tested'], s['where_device_class'], s['onchain_b'])),
  ('abstract/VII (V102): few designs measure their cost on resource-constrained devices; few check an update without observing it; most rely on a trusted party',
   s['where_device_class'] < P / 4 and s['cc_content_no'] <= P / 10 and s['trusted_any_party'] > P / 2),
  # V103: the abstract, the opening and the Conclusion from the author's eight answers (8 December 2026)
@@ -155,9 +157,9 @@ CLAIMS = [
  ('abstract/VII (V103): few check an update without seeing it; most rely on a trusted party, most often the server or aggregator the ledger was meant to replace',
   s['cc_content_no'] <= P / 10 and s['trusted_any_party'] > P / 2 and s['trusted_server_aggregator'] == max(v for k, v in s.items() if k.startswith('trusted_')
   and k not in ('trusted_any_party', 'trusted_none', 'trusted_not_stated', 'trusted_other'))),
- ('VII (V103): no design has more than three of the six properties', s['gaps_max'] == 3 and s['gaps_all'] == 0),
- ('I-A (V109): all the related surveys treat privacy techniques; no design has more than three of the six properties',
-  s['sv_privacy_yes'] == s['secondary'] and s['gaps_max'] == 3),
+ ('VII (V103, V123): no design has more than four of the six properties', s['gaps_max'] == 4 and s['gaps_all'] == 0),
+ ('I-A (V109, V123): all the related surveys treat privacy techniques (stated in the key of the survey map); no design has more than four of the six properties',
+  s['sv_privacy_yes'] == s['secondary'] and s['gaps_max'] == 4),
  ('III-D (V112): the records screened in all match Fig. 3 (main screening, the focus-rule records re-checked, the R-S1 records)',
   s['screened_all'] == s['screened'] + s['auto_focus'] + s['rs1_tool_screened'] and
   f"Records screened (n = {s['screened_all']:,})" in __import__('re').sub(r'<[^>]+>', '', (B / 'figures' / 'prisma.svg').read_text(encoding='utf-8'))),

@@ -226,10 +226,10 @@ def main():
         # groups of the classification and then by year; each column is one of the review's own rules, as in the text
         props = [('Concealed', lambda sh: T.hidden_kind(sh) == 'hidden'),         # Section III-E: noise alone does not qualify
                  ('No trusted party', lambda sh: any(T.O(x) == 'none' for x in T.L(sh, 'P2', 'trusted'))),
-                 ('Verified without observation', lambda sh: sh_k[0] is not None and T.check_class(sh_k[0], sh) == 'content' and T.V(sh, 'P4', 'checker_sees_update') == 'no'),
+                 ('No personal data on the ledger', lambda sh: T.onchain_reading(sh) != 'A'),   # V123: RQ2, read against the EDPB (Section III-E)
+                 ('Privacy-preserving verification', lambda sh: sh_k[0] is not None and T.check_class(sh_k[0], sh) == 'content' and T.V(sh, 'P4', 'checker_sees_update') == 'no'),
                  ('Attack tested', lambda sh: bool(T.attacks_learning(sh))),
-                 ('Cost on device', lambda sh: T.V(sh, 'P1', 'device_measured') == 'yes'),
-                 ('Code', lambda sh: T.V(sh, 'P6', 'code') == 'yes')]
+                 ('Cost on device', lambda sh: T.V(sh, 'P1', 'device_measured') == 'yes')]                                                     # V123: aligned with RQ1 to RQ4; Code (a matter of reporting, QA5) left out
         sh_k = [None]
         grows, per = [], {}
         for g, ids in groups.items():
@@ -240,13 +240,15 @@ def main():
                 grows.append([f'[@{k}]', year[k], g] + ['Yes' if x else '—' for x in v] + [sum(v)])
         tot = [sum(per[k][i] for k in per) for i in range(len(props))]
         grows.append(['All designs', '—', '—'] + tot + ['—'])        # V112: the column totals have no meaningful sum
-        D.md_table('gaps', 'The included designs against six properties of privacy and security',
-                   ['Study', 'Year', 'Group', 'Concealed', 'No trusted party', 'Verified without observation', 'Attack tested', 'Cost on device', 'Code', 'Total'],
+        D.md_table('gaps', 'The included designs against six properties aligned with the research questions',
+                   ['Study', 'Year', 'Group', 'Concealed (RQ1)', 'No trusted party (RQ2)', 'No personal data on the ledger (RQ2)',
+                    'Privacy-preserving verification (RQ3)', 'Attack tested (RQ3)', 'Cost on device (RQ4)', 'Total'],
                    grows, note='Group: the main role of the ledger (Section IV-B). Concealed: the update reaches the aggregating party encrypted, '
-                   'as secret shares, masked or in an enclave it cannot read; noise alone does not qualify. No trusted party: the study claims that no party need be trusted. '
-                   'Verified without observation: the content of each update is verified without the verifying party observing it. Attack tested: an attack '
-                   'on the learning (poisoning, malicious or fake participants, free riding) is executed against the design. Cost on device: a '
-                   'cost is measured on device-class hardware. Code: the study links its code. Total: the properties a design has.')
+                   'as secret shares, masked or in an enclave it cannot read; noise alone does not qualify. No trusted party: the study claims '
+                   'that no party need be trusted. No personal data on the ledger: the ledger stores nothing that would remain personal data '
+                   'where it relates to a person (Section III-E). Privacy-preserving verification: the content of each update is verified without '
+                   'the verifying party observing it. Attack tested: an attack on the learning (poisoning, malicious or fake participants, free '
+                   'riding) is executed against the design. Cost on device: a cost is measured on device-class hardware. Total: the properties a design has.')
         s['gaps_designs'] = len(per)
         s['gaps_max'] = max(sum(v) for v in per.values())
         s['gaps_none'] = sum(1 for v in per.values() if not any(v))
@@ -254,12 +256,12 @@ def main():
         s['gaps_three_plus'] = sum(1 for v in per.values() if sum(v) >= 3)
         for (name, _), n in zip(props, tot):
             s['gaps_col_' + slug(name)] = n
-        s['gaps_concealed_and_tested'] = sum(1 for v in per.values() if v[0] and v[3])   # privacy and security in one design
+        s['gaps_concealed_and_tested'] = sum(1 for v in per.values() if v[0] and v[4])   # privacy and security in one design
         s['screened_all'] = s['screened'] + s['auto_focus'] + s['rs1_tool_screened']      # V112: all records screened, as in Fig. 3
         s['gaps_one_or_none'] = sum(1 for v in per.values() if sum(v) <= 1)
         cl = json.loads((B / 'cites.json').read_text(encoding='utf-8'))
         cl['gaps_max_designs'] = sorted(k for k, v in per.items() if sum(v) == s['gaps_max'])
-        cl['gaps_concealed_and_tested'] = sorted(k for k, v in per.items() if v[0] and v[3])
+        cl['gaps_concealed_and_tested'] = sorted(k for k, v in per.items() if v[0] and v[4])
         for i, (name, _) in enumerate(props):
             cl['gaps_col_' + slug(name)] = sorted(k for k, v in per.items() if v[i])
         cl['gaps_rows'] = {k: dict(zip([slug(n) for n, _ in props], v)) for k, v in per.items()}
@@ -295,6 +297,8 @@ def main():
             'threats': 'Threats addressed by the designs and threats tested experimentally',
             'problem': 'Federated learning with one aggregator: what can go wrong, the conflict between privacy and security, and what blockchain-based designs set out to provide',
             'organisation': 'Organisation of the review: the sections, the four research questions with the subsections that answer them, and the synthesis',
+            'survey_map': 'Subjects treated by each related survey, graded Yes, Partial or No',
+            'design_map': 'The included designs against six properties aligned with the research questions, by the main role of the blockchain',
             'roles': 'The included designs by the main role of the blockchain, with what each group conceals and tests'}
     for folder in (os.environ.get('PPML_PARTS_NAME', 'parts-v78'),):      # the version being built; delivered versions are never rebuilt in place
         d = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / folder

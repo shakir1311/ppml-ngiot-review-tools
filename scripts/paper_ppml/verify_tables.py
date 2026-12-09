@@ -942,13 +942,14 @@ def groups_of_results(version=None):
 
 
 def gap_properties(k):
-    """the six properties as Section IV-G and the table note state them"""
-    return [kept_from_aggregator(k) == 'hidden',                                   # encrypted, shares, masked, enclave; not noise
-            'none' in [str(x).strip().lower() for x in vals(k, 'P2', 'trusted')],
-            what_checked(k) == 'content' and one(k, 'P4', 'checker_sees_update') == 'no',
-            learning_attack(k),
-            one(k, 'P1', 'device_measured') == 'yes',
-            one(k, 'P6', 'code') == 'yes']
+    """the six properties as Section IV-G and the table note state them, aligned with RQ1 to RQ4 (V123: the ledger's personal
+    data in, Code out)"""
+    return [kept_from_aggregator(k) == 'hidden',                                   # RQ1: encrypted, shares, masked, enclave; not noise
+            'none' in [str(x).strip().lower() for x in vals(k, 'P2', 'trusted')],  # RQ2: no trusted party, as the study claims
+            not holds_a(k),                                                        # RQ2: nothing on the ledger that remains personal data
+            what_checked(k) == 'content' and one(k, 'P4', 'checker_sees_update') == 'no',   # RQ3: privacy-preserving verification
+            learning_attack(k),                                                    # RQ3: an attack on the learning tested
+            one(k, 'P1', 'device_measured') == 'yes']                              # RQ4: a cost measured on device-class hardware
 
 
 def check_gaps():

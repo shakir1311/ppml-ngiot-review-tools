@@ -123,9 +123,9 @@ def problem(fig_name='problem'):
 def roadmap(fig_name='organisation'):
     """the organisation of the paper: Sections I to VII, with the four research questions and the subsections answering them"""
     W, H, b = 1240, 860, []
-    top = [('book-open', 'I  Introduction', ['Related surveys and gaps', '(Table I); contributions']),
+    top = [('book-open', 'I  Introduction', ['Related surveys and', 'gaps; contributions']),
            ('brain', 'II  Background', ['NG-IoT, FL, techniques,', 'blockchain, threats']),
-           ('list-checks', 'III  Methodology', ['Search, selection (Fig. 3),', 'extraction, quality'])]
+           ('list-checks', 'III  Methodology', ['Search, selection,', 'extraction, quality'])]
     for i, (name, title, lines) in enumerate(top):
         x = 20 + i * 410
         b.append(tile(x, 20, 380, 120, name, title, lines, F.BLUE_XL, F.BLUE, NAVY))
@@ -148,7 +148,7 @@ def roadmap(fig_name='organisation'):
     b.append(f'<rect x="220" y="486" width="800" height="90" rx="8" fill="{FG.GOLD}" stroke="{FG.GOLD_EDGE}" stroke-width="1.3"/>')
     b.append(icon('target', 240, 507, 48))
     b.append(F.text(304, 512, ['IV-G  Synthesis'], S20, 'bold', 'start', NAVY))
-    b.append(F.text(304, 548, ['Every design against six properties of privacy and security (Table V)'], S20, 'normal', 'start'))
+    b.append(F.text(304, 548, ['Every design against six properties aligned with RQ1 to RQ4'], S20, 'normal', 'start'))
     b.append(bold_arrow(620, 578, 620, 611))
     end = [('warning', 'V  Discussion', ['Principal findings;', 'six open challenges']),
            ('scales', 'VI  Limitations', ['Search, screening', 'and scope']),
@@ -161,18 +161,138 @@ def roadmap(fig_name='organisation'):
     return F.render(fig_name, W, H, ''.join(b))
 
 
+# ---- the gap heat maps (V122 previews at the author's word, 10 December 2026: "yes redraw both and show me previews"): the
+# grades of Table I (the related surveys) and of Table V (the designs), read from the tables data_v68.py builds from the records
+YES, PART, NO_EDGE = NAVY, '#C9D6E8', '#B8C2CF'
+
+
+def _md_rows(name):
+    """the body rows of a table written by data_v68.py (build/tables/<name>.md), as lists of cells"""
+    lines = (BUILD / 'tables' / f'{name}.md').read_text(encoding='utf-8').splitlines()
+    body = [l for l in lines if l.startswith('|')][2:]
+    return [[c.strip() for c in l.strip().strip('|').split('|')] for l in body]
+
+
+def _label(cell, year, refs):
+    key = cell.strip('[]@ ')
+    return f"{refs.get(key, {}).get('first_author_surname', key)} {year}"
+
+
+def _panel(x0, y0, rows, heads, size, label_w, cell, gap):
+    """one block of a heat map: labels at the left, one square per grade, the short column codes upright above (key below the map)"""
+    out = []
+    cx0 = x0 + label_w + 10
+    for j, h in enumerate(heads):
+        hx = cx0 + j * (cell + gap) + cell / 2 + size * 0.35
+        out.append(f'<text x="{hx:.1f}" y="{y0 - 8}" font-family="{F.FONT}" font-size="{size}" font-weight="bold" fill="{NAVY}" '
+                   f'transform="rotate(-90 {hx:.1f} {y0 - 8})">{F.esc(h)}</text>')
+    for i, (lab, grades, sep) in enumerate(rows):
+        y = y0 + i * (cell + gap)
+        if sep:
+            out.append(f'<line x1="{x0}" y1="{y - gap / 2 - 3}" x2="{cx0 + len(heads) * (cell + gap)}" y2="{y - gap / 2 - 3}" '
+                       f'stroke="{NAVY}" stroke-width="1.6"/>')
+        out.append(F.text(x0 + label_w, y + cell / 2, [lab], size, 'bold' if sep else 'normal', 'end'))
+        for j, g in enumerate(grades):
+            fill = YES if g == 'Yes' else PART if g == 'Partial' else '#ffffff'
+            out.append(f'<rect x="{cx0 + j * (cell + gap)}" y="{y}" width="{cell}" height="{cell}" rx="4" fill="{fill}" '
+                       f'stroke="{NAVY if g in ("Yes", "Partial") else NO_EDGE}" stroke-width="1.1"/>')
+    return ''.join(out)
+
+
+def _brackets(x0, y, label_w, cell, gap, spans, size):
+    """group headings over runs of columns: a thin rule with its label above (for example RQ2 over two columns)"""
+    out, cx0 = [], x0 + label_w + 10
+    for start, n, lab in spans:
+        xa, xb = cx0 + start * (cell + gap) + 2, cx0 + (start + n) * (cell + gap) - gap - 2
+        out.append(f'<line x1="{xa}" y1="{y}" x2="{xb}" y2="{y}" stroke="{NAVY}" stroke-width="2" stroke-linecap="round"/>')
+        out.append(F.text((xa + xb) / 2, y - 16, [lab], size, 'bold', 'middle', NAVY))
+    return ''.join(out)
+
+
+def _legend(x, y, items, size):
+    out = []
+    for lab, fill, edge in items:
+        out.append(f'<rect x="{x}" y="{y - 13}" width="26" height="26" rx="4" fill="{fill}" stroke="{edge}" stroke-width="1.1"/>')
+        out.append(F.text(x + 36, y, [lab], size, 'normal', 'start'))
+        x += 36 + len(lab) * size * 0.52 + 40
+    return ''.join(out)
+
+
+SURVEY_CODES = [('NGI', 'NG-IoT setting'), ('BCV', 'blockchain and verification of updates'), ('DPL', 'data-protection law'),
+                ('POI', 'poisoning'), ('MFP', 'malicious or fake participants'), ('FRD', 'free riding')]
+DESIGN_CODES = [('CON', 'update concealed from the aggregator'), ('NTP', 'no trusted party, as the study claims'),
+                ('NPD', 'no personal data on the ledger'), ('PPV', 'privacy-preserving verification: each update verified without the verifier observing it'),
+                ('ATT', 'attack on the learning tested'), ('DEV', 'cost measured on device-class hardware')]
+
+
+def survey_map(fig_name='survey_map'):
+    """the related surveys against the six subjects of their comparison (privacy-preserving techniques, treated by all, not shown)"""
+    refs = json.loads((ROOT / 'myliteraturereviewpaper' / 'ppml2026' / 'refs.json').read_text(encoding='utf-8'))
+    rows = []
+    for r in _md_rows('surveys_v68'):
+        sep = r[0] == 'This review'
+        rows.append(('This review' if sep else _label(r[0], r[1], refs), r[2:], sep))
+    half = (len(rows) + 1) // 2
+    size, cell, gap, label_w = 20, 34, 6, 250
+    heads = [c for c, _ in SURVEY_CODES]
+    W, y0 = 1240, 120
+    yk = y0 + half * (cell + gap) + 30
+    b = []
+    for x0, part in ((60, rows[:half]), (660, rows[half:])):
+        b.append(_brackets(x0, 34, label_w, cell, gap, [(3, 3, 'Threats')], size))
+        b.append(_panel(x0, y0, part, heads, size, label_w, cell, gap))
+    b.append(_legend(150, yk + 20, [('Yes: a subject of its own', YES, NAVY), ('Partial: mentioned', PART, NAVY), ('No: absent', '#ffffff', NO_EDGE)], size))
+    key = [f'{c}: {t}' for c, t in SURVEY_CODES]
+    b.append(F.text(40, yk + 88, ['; '.join(key[:3]) + ';', '; '.join(key[3:]) + '.',
+                                  'Privacy-preserving techniques, treated by every survey, are not shown.'], size, 'normal', 'start', F.INK2))
+    return F.render(fig_name, W, yk + 160, ''.join(b))
+
+
+def design_map(fig_name='design_map'):
+    """the 45 designs against six properties aligned with RQ1 to RQ4, one panel per main role of the blockchain (Section IV-B)"""
+    refs = json.loads((ROOT / 'myliteraturereviewpaper' / 'ppml2026' / 'refs.json').read_text(encoding='utf-8'))
+    heads = [c for c, _ in DESIGN_CODES]
+    groups = {'1': [], '2': [], '3': []}
+    for r in _md_rows('gaps'):
+        if r[0] == 'All designs':
+            continue
+        groups[r[2]].append((_label(r[0], r[1], refs), ['Yes' if x == 'Yes' else 'No' for x in r[3:9]], False))
+    titles = {'1': ['Verification of updates', 'on the blockchain'], '2': ['The blockchain', 'as aggregator'],
+              '3': ['Recording, access control', 'and incentives']}
+    size, cell, gap = 21, 28, 4
+    width = lambda labels: int(max(len(t) for t in labels) * size * 0.53) + 8     # the label column fits its longest name
+    W, y0 = 1320, 214
+    yk = y0 + max(len(v) for v in groups.values()) * (cell + gap) + 30
+    b, x0 = [], 10
+    for g in ('1', '2', '3'):
+        lw = width([lab for lab, _, _ in groups[g]])
+        pw = lw + 10 + 6 * (cell + gap)
+        b.append(F.text(x0 + pw / 2, 46, titles[g] + [f'({len(groups[g])} designs)'], size, 'bold', 'middle', NAVY))
+        b.append(_brackets(x0, 140, lw, cell, gap, [(0, 1, 'RQ1'), (1, 2, 'RQ2'), (3, 2, 'RQ3'), (5, 1, 'RQ4')], 21))
+        b.append(_panel(x0, y0, groups[g], heads, size, lw, cell, gap))
+        x0 += pw + 30
+    b.append(_legend(330, yk + 16, [('Yes: the design has the property', YES, NAVY), ('No', '#ffffff', NO_EDGE)], size))
+    key = [f'{c}: {t}' for c, t in DESIGN_CODES]
+    b.append(F.text(20, yk + 110, ['; '.join(key[:3]) + ';', key[3] + ';', '; '.join(key[4:]) + '.'], size, 'normal', 'start', F.INK2))
+    return F.render(fig_name, W, yk + 180, ''.join(b))
+
+
 def main(out):
     out = pathlib.Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     F.OUT = out
     print(problem('problem_v122'))
     print(roadmap('roadmap_v122'))
+    print(survey_map('survey_map_v122'))
+    print(design_map('design_map_v122'))
 
 
 def build():
-    """the two figures of the paper, written where the paper's figures are built (called by data_v68.py)"""
+    """the figures of the paper this script owns, written where the paper's figures are built (called by data_v68.py after the tables)"""
     problem()
     roadmap()
+    survey_map()
+    design_map()
 
 
 if __name__ == '__main__':

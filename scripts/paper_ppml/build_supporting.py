@@ -42,6 +42,9 @@ SECTIONS = [('S1. The search strings', 'strings_full', 'The string of each searc
             ('S12. Threats the designs address, every threat recorded', 'threats_full', 'Every threat the designs address, including the three outside the study questions that Section V-E leaves out: a single point of failure, tampering with records or models, and Byzantine validators or committee members.'),
             ('S13. How the designs are evaluated', 'evaluation', 'Where the designs were evaluated, the largest scale they report, the baselines they compare and the code they release, with the studies behind every count; {{FIG:sq1_costs}}(b) and (c) draw the environment and the scale.'),
             ('S14. The three conditions, and the designs meeting each', 'gap3', 'The designs meeting each condition of the agenda (Section VI-B), whose counts {{FIG:prim_coverage}} gives under its grid.'),
+            # V123: the two tables the gap maps replace in the paper, with the reference numbers the maps do not carry
+            ('S16. Subjects treated by each related survey', 'surveys_v68', 'Every related survey graded on the subjects drawn in {{FIG:survey_map}}, with its reference.'),
+            ('S17. The included designs against six properties aligned with the research questions', 'gaps', 'Every design graded on the properties drawn in {{FIG:design_map}}, with its reference and the number of properties it has.'),
             ('S15. The first experiment, every column recorded', 'experiment_attacks_full', 'The outcomes of the attack runs of Section VII-A with every column recorded, the attackers admitted and the aggregation proofs verified included.')]
 
 
