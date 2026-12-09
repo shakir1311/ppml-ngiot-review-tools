@@ -157,16 +157,16 @@ def sq2(S, prim):
     b = []
     rows = [dict(label=l, value=n, text=(f'{h} of {n}' if h is not None else str(n)), fill=VIOLET_XL, stroke=VIOLET,
                  inner=h, inner_fill=VIOLET) for l, n, h in mech]
-    svg, y = panel(16, 14, W - 32, '(a) Privacy mechanisms: designs using each, and those in which it conceals the update from the aggregator',
+    svg, y = panel(16, 14, W - 32, '(a) Privacy-preserving techniques: designs using each, and those in which it conceals the update from the aggregator',
                    rows, top, label_width([r['label'] for r in rows], 380))
     b.append(svg)
     svg, y = legend(16 + label_width([r['label'] for r in rows], 380), y + 30, W - 400,
-                    [('Designs using the mechanism', VIOLET_XL, VIOLET, None),
+                    [('Designs using the technique', VIOLET_XL, VIOLET, None),
                      ('Of these, the update concealed from the aggregator (HE, secret sharing, SMPC, masking, TEE)', VIOLET, VIOLET, None)])
     b.append(svg)
     y0, half, gap = y + 16, (W - 32 - 50) / 2, 50
     rows_b = [dict(label=l, value=n, text=str(n), fill=BAND_STYLE[band][0], stroke=BAND_STYLE[band][1]) for band, l, n in hold]
-    svg, yb = panel(16, y0, half, '(b) What the ledgers hold', rows_b, top, label_width([r['label'] for r in rows_b], 250))
+    svg, yb = panel(16, y0, half, '(b) What the ledgers store', rows_b, top, label_width([r['label'] for r in rows_b], 250))
     b.append(svg)
     svg, yb = legend(16, yb + 30, half, [(BAND_STYLE[k][2], *BAND_STYLE[k][:2], None) for k in ('A', 'B', 'C')])
     b.append(svg)
@@ -177,15 +177,15 @@ def sq2(S, prim):
     FG.record('sq2_privacy', kind='panels', top=top, panels=[
         dict(title='(a) Privacy mechanisms', kind='bar_clustered', categories=[l for l, _, _ in mech],
              series=[['Designs using it', VIOLET_L, [n for _, n, _ in mech]], ['Of these, update concealed from the aggregator', VIOLET, [h for _, _, h in mech]]]),
-        dict(title='(b) What the ledgers hold', kind='bar_clustered', categories=[l for _, l, _ in hold], bands=[band for band, _, _ in hold],
+        dict(title='(b) What the ledgers store', kind='bar_clustered', categories=[l for _, l, _ in hold], bands=[band for band, _, _ in hold],
              series=[['Designs', VIOLET, [n for _, _, n in hold]]]),
         dict(title='(c) Parties the designs still trust', kind='bar_clustered', categories=[l for l, _ in trust], series=[['Designs', VIOLET, [n for _, n in trust]]])])
     return F.render('sq2_privacy', W, int(max(yb, yc) + 10), ''.join(b))
 
 
 # ---- SQ3: what the designs check, and whether the checking party sees the update -------------------------------------------
-SEES = [('yes', 'Sees the update in full'), ('partly', 'In part or with noise added'), ('no', 'Not at all'), ('unclear', 'Unclear'),
-        ('no-check', 'No checker of updates')]
+SEES = [('yes', 'Observes the update in full'), ('partly', 'In part or with noise added'), ('no', 'Not at all'), ('unclear', 'Unclear'),
+        ('no-check', 'No verifier of updates')]
 
 
 def sq3_data(S, prim):

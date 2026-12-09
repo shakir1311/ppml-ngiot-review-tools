@@ -30,7 +30,7 @@ TERMS = [
      r'fabric, (?:that is, )?the devices and links that carry it and the tiers they form|The fabric is the devices and links on which learning runs', None),
     ('record (an extraction record)',
      r"\b(?:page-cited|extraction|verified|own) records?\b|\bits record\b|\bfrom (?:its|their) records?\b|\bthe record (?:shows|does not show)\b",
-     r"record of what (?:the|each) design's paper states, cited to its page|Every (?:extracted )?answer carries the pages and verbatim quotations", None),
+     r"record of what (?:the|each) design's paper states, cited to its page|Every (?:extracted )?answer (?:carries|includes) the pages and verbatim quotations", None),
     ('agenda', r'\bagenda\b', r'research agenda|An agenda closes the paper: a design|agenda, a design', None),
     ('research objective (one per condition)', r'\bresearch objectives?\b', r'three research objectives, one per condition', None),
     ('the three conditions (C1 to C3)', r'\bthe three conditions\b|\bconditions? C[123]\b|\bC[123]\b|\bthe condition the agenda\b',

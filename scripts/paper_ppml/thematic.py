@@ -786,7 +786,7 @@ def tables(S, fin, s, md_table):
         checkers = collections.Counter(c2 for k in ids for c2 in dict.fromkeys(map(O, L(prim[k], 'P4', 'checker'))) if c2 not in ('none', 'other'))
         rows.append([name, str(len(ids))] + cells + ['; '.join(f'{CHECKER_NAME.get(c2, c2)} ({n})' for c2, n in checkers.most_common()) or '–'])
     md_table('checks', 'What the designs check, and whether the checker sees the update',
-             ['What is checked', 'Studies', 'Sees it in full', 'In part or with noise added', 'Not at all', 'Unclear', 'No checker of updates', 'Checked by'], rows,
+             ['What is verified', 'Studies', 'Observed in full', 'In part or with noise added', 'Not at all', 'Unclear', 'No verifier of updates', 'Verified by'], rows,
              widths=[16, 7, 15, 15, 12, 12, 9, 14],
              note='Each design is counted once, under the most it checks: the content of individual updates (accuracy, '
                   'similarity, a norm bound, anomalies, correct training, or an unstated rule) before the aggregation, and the aggregation '

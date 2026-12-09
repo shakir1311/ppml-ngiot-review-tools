@@ -226,7 +226,7 @@ def main():
         # groups of the classification and then by year; each column is one of the review's own rules, as in the text
         props = [('Concealed', lambda sh: T.hidden_kind(sh) == 'hidden'),         # Section III-E: noise alone does not qualify
                  ('No trusted party', lambda sh: any(T.O(x) == 'none' for x in T.L(sh, 'P2', 'trusted'))),
-                 ('Checked unseen', lambda sh: sh_k[0] is not None and T.check_class(sh_k[0], sh) == 'content' and T.V(sh, 'P4', 'checker_sees_update') == 'no'),
+                 ('Verified without observation', lambda sh: sh_k[0] is not None and T.check_class(sh_k[0], sh) == 'content' and T.V(sh, 'P4', 'checker_sees_update') == 'no'),
                  ('Attack tested', lambda sh: bool(T.attacks_learning(sh))),
                  ('Cost on device', lambda sh: T.V(sh, 'P1', 'device_measured') == 'yes'),
                  ('Code', lambda sh: T.V(sh, 'P6', 'code') == 'yes')]
@@ -241,10 +241,10 @@ def main():
         tot = [sum(per[k][i] for k in per) for i in range(len(props))]
         grows.append(['All designs', '—', '—'] + tot + ['—'])        # V112: the column totals have no meaningful sum
         D.md_table('gaps', 'The included designs against six properties of privacy and security',
-                   ['Study', 'Year', 'Group', 'Concealed', 'No trusted party', 'Checked unseen', 'Attack tested', 'Cost on device', 'Code', 'Total'],
+                   ['Study', 'Year', 'Group', 'Concealed', 'No trusted party', 'Verified without observation', 'Attack tested', 'Cost on device', 'Code', 'Total'],
                    grows, note='Group: the main role of the ledger (Section IV-B). Concealed: the update reaches the aggregating party encrypted, '
                    'as secret shares, masked or in an enclave it cannot read; noise alone does not qualify. No trusted party: the study claims that no party need be trusted. '
-                   'Checked unseen: the content of each update is verified without the verifying party observing it. Attack tested: an attack '
+                   'Verified without observation: the content of each update is verified without the verifying party observing it. Attack tested: an attack '
                    'on the learning (poisoning, malicious or fake participants, free riding) is executed against the design. Cost on device: a '
                    'cost is measured on device-class hardware. Code: the study links its code. Total: the properties a design has.')
         s['gaps_designs'] = len(per)
@@ -291,7 +291,7 @@ def main():
             'prisma': 'Identification, screening and inclusion of the studies, as the PRISMA 2020 flow with both searches combined',
             'architecture': 'Where learning, privacy protection, verification and the ledger sit on the tiers of the NG-IoT, and where threats arise',
             'threats': 'Threats addressed by the designs and threats tested experimentally',
-            'problem': 'Federated learning with one aggregator: hiding the updates also hides poisoning, and checking them exposes every update',
+            'problem': 'Federated learning with one aggregator: concealing the updates also conceals poisoning, and verifying them exposes every update',
             'roles': 'The included designs by the main role of the blockchain, with what each group conceals and tests'}
     for folder in (os.environ.get('PPML_PARTS_NAME', 'parts-v78'),):      # the version being built; delivered versions are never rebuilt in place
         d = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / folder

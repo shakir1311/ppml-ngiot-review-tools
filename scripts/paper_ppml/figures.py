@@ -83,7 +83,7 @@ def prisma(s):
     b.append(F.box(L, 30, LW, 100, [f"Records identified from databases (n = {f(identified)}):", f"main searches (n = {f(s['id_total'])});",
                                     f"supplementary search (n = {f(s['rs1_records'])})"], size=18))
     b.append(F.box(R, 30, RW, 100, [f"Records removed before screening (n = {f(sum(removed.values()))}):", f"duplicates (n = {f(removed['duplicates'])});",
-                                    f"by automated rules (n = {f(removed['by automated rules'])}); not a paper (n = {removed['not a paper']});",
+                                    f"IEEE Xplore rule (n = {f(removed['by automated rules'])}); not a paper (n = {removed['not a paper']});",
                                     f"already screened with the main searches (n = {removed['already screened']})"], **red, size=18))
     b.append(F.arrow(L + LW, 80, R, 80))
     b.append(F.arrow(L + LW / 2, 130, L + LW / 2, 180))
@@ -175,11 +175,11 @@ def architecture(s):
         b.append(f'<rect x="20" y="{y}" width="860" height="{h}" rx="8" fill="{fi}" stroke="{st}" stroke-width="1.4"/>')
         b.append(F.text(866, y + 20, name, S, 'bold', 'end', F.INK2))
     bh = 92
-    b.append(F.box(50, 486, 250, bh, ['Local training on data', 'that often concern', 'persons'], fill='#fff', stroke=F.BLUE, size=S))
-    b.append(F.box(320, 486, 270, bh, ['Hide the update (HE,', 'sharing, masking, TEE)', 'or add noise (DP)'], fill='#fff', stroke=F.VIOLET, size=S))
+    b.append(F.box(50, 486, 250, bh, ['Local training on data', 'that are often', 'personal'], fill='#fff', stroke=F.BLUE, size=S))
+    b.append(F.box(320, 486, 270, bh, ['Conceal the update (HE,', 'sharing, masking, TEE)', 'or add noise (DP)'], fill='#fff', stroke=F.VIOLET, size=S))
     b.append(F.box(610, 486, 250, bh, ['Cost on constrained', 'devices and', 'wireless links'], fill='#fff', stroke=F.BLUE, size=S))
-    b.append(F.box(50, 336, 390, bh, ['Aggregate and check the updates:', 'does the party that checks', 'see them?'], fill='#fff', stroke=F.AQUA, size=S))
-    b.append(F.box(460, 336, 400, bh, ['Ways to check: tests on data,', 'similarity, norm bounds;', 'committees, TEEs, ZKPs'], fill='#fff', stroke=F.AQUA, size=S))
+    b.append(F.box(50, 336, 390, bh, ['Aggregate and verify the updates:', 'does the verifying party', 'observe them?'], fill='#fff', stroke=F.AQUA, size=S))
+    b.append(F.box(460, 336, 400, bh, ['Verification: tests on data,', 'similarity, norm bounds;', 'committees, TEEs, ZKPs'], fill='#fff', stroke=F.AQUA, size=S))
     b.append(F.box(50, 186, 390, bh, ['Record and verify: commitments,', 'proofs, outcomes, models;', 'smart contracts'], fill='#fff', stroke=F.AQUA, size=S))
     b.append(F.box(460, 186, 400, bh, ['What the ledger holds:', 'personal data? Can it be', 'erased? (GDPR, EDPB)'], fill='#fff', stroke=BROWN, size=S))
     b.append(F.box(50, 56, 390, 64, ['Task publisher, global model,', 'incentives'], fill='#fff', stroke=F.GREY, size=S))
@@ -190,7 +190,7 @@ def architecture(s):
     b.append(F.text(1065, 34, 'Where the threats enter', S + 2, 'bold', fill=F.RED))
     b.append(F.box(915, 450, 305, 120, ['Poisoning', 'Malicious or fake', 'participants', 'Free riding'], fill=F.RED_L, stroke=F.RED, size=S))
     b.append(F.arrow(915, 510, 884, 510, color=F.RED))
-    b.append(F.box(915, 230, 305, 120, ['Inference, wherever', 'updates are seen,', 'the ledger included;', 'denial of service'], fill=F.RED_L, stroke=F.RED, size=S))
+    b.append(F.box(915, 230, 305, 120, ['Inference, wherever', 'updates are observed,', 'the ledger included;', 'denial of service'], fill=F.RED_L, stroke=F.RED, size=S))
     b.append(f'<line x1="915" y1="290" x2="900" y2="290" stroke="{F.RED}" stroke-width="1.4"/>')
     b.append(f'<line x1="900" y1="220" x2="900" y2="370" stroke="{F.RED}" stroke-width="1.4"/>')
     b.append(F.arrow(900, 220, 884, 220, color=F.RED))

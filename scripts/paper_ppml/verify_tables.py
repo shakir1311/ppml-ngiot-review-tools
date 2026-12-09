@@ -883,8 +883,8 @@ TRUSTED = {'The server, aggregator or task publisher': 'server-aggregator', 'A t
            'An enclave': 'enclave-TEE', 'An honest majority of a committee or of the nodes': 'committee-honest-majority',
            'A certificate authority': 'certificate-authority', 'A trusted set-up': 'trusted-setup', 'Non-colluding servers': 'non-colluding-servers',
            'No party': 'none', 'Not stated': 'not-stated'}
-SEES_V = {'Sees the update in full': 'yes', 'In part or with noise added': 'partly', 'Not at all': 'no', 'Unclear': 'unclear',
-          'No checker of updates': 'no-check'}
+SEES_V = {'Observes the update in full': 'yes', 'In part or with noise added': 'partly', 'Not at all': 'no', 'Unclear': 'unclear',
+          'No verifier of updates': 'no-check'}
 
 
 def check_fig_results():

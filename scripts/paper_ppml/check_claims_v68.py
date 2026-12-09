@@ -139,13 +139,13 @@ CLAIMS = [
   s['grp1_hid'] / s['grp1_n'] < min(s['grp2_hid'] / s['grp2_n'], s['grp3_hid'] / s['grp3_n'])),
  ('IV-E (V102): the blockchain verifies the updates in a minority of designs', s['ledger_checks_updates'] < P / 2),
  ('IV-G (V102): no design has more than three properties; Kalapaaking et al. (N004) is the only one with three: concealed, checked unseen, attack tested',
-  s['gaps_max'] == 3 and c['gaps_max_designs'] == ['N004'] and c['gaps_rows']['N004']['concealed'] and c['gaps_rows']['N004']['checked_unseen']
+  s['gaps_max'] == 3 and c['gaps_max_designs'] == ['N004'] and c['gaps_rows']['N004']['concealed'] and c['gaps_rows']['N004']['verified_without_observation']
   and c['gaps_rows']['N004']['attack_tested'] and sum(c['gaps_rows']['N004'].values()) == 3),
  ('IV-G (V102): independence from a trusted party, verification without observation and released code are the rarest properties, equal in count',
-  s['gaps_col_no_trusted_party'] == s['gaps_col_checked_unseen'] == s['gaps_col_code']
+  s['gaps_col_no_trusted_party'] == s['gaps_col_verified_without_observation'] == s['gaps_col_code']
   == min(v for k, v in s.items() if k.startswith('gaps_col_'))),
  ('IV-G (V102): the columns of the gap table agree with the counts the text gives elsewhere',
-  (s['gaps_col_no_trusted_party'], s['gaps_col_checked_unseen'], s['gaps_col_attack_tested'], s['gaps_col_cost_on_device'], s['gaps_col_code'])
+  (s['gaps_col_no_trusted_party'], s['gaps_col_verified_without_observation'], s['gaps_col_attack_tested'], s['gaps_col_cost_on_device'], s['gaps_col_code'])
   == (s['trusted_none'], s['cc_content_no'], s['primary'] - s['no_attack_tested'], s['where_device_class'], s['code_yes'])),
  ('abstract/VII (V102): few designs measure their cost on resource-constrained devices; few check an update without observing it; most rely on a trusted party',
   s['where_device_class'] < P / 4 and s['cc_content_no'] <= P / 10 and s['trusted_any_party'] > P / 2),

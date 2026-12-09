@@ -45,13 +45,13 @@ def problem():
     b.append(F.arrow(1080, 96, 1080, 143, color=F.RED))
     b.append(F.box(500, 262, 260, 76, ['A single aggregator', 'must be trusted'], fill=F.RED_L, stroke=F.RED, size=S20))
     b.append(F.arrow(630, 262, 630, 232, color=F.RED))
-    b.append(F.box(30, 376, 560, 110, ['Hide the updates', '(encryption, secret shares, noise):', 'the data stay private, but poisoning goes unseen'],
+    b.append(F.box(30, 376, 560, 110, ['Conceal the updates', '(encryption, secret shares, noise):', 'the data remain private, but poisoning is undetected'],
                    fill='#ffffff', stroke=F.VIOLET, size=S20))
     b.append(f'<circle cx="620" cy="431" r="26" fill="#ffffff" stroke="{F.RED}" stroke-width="1.6"/>')
     b.append(F.text(620, 431, 'vs', S20, 'bold', fill=F.RED))
-    b.append(F.box(650, 376, 560, 110, ['Check the updates', '(tests on data, similarity, norm bounds):', 'poisoning is caught, but every update is seen'],
+    b.append(F.box(650, 376, 560, 110, ['Verify the updates', '(tests on data, similarity, norm bounds):', 'poisoning is detected, but every update is observed'],
                    fill='#ffffff', stroke=F.AQUA, size=S20))
-    b.append(F.box(30, 520, 1180, 96, ['Blockchain-based PPML designs aim at both: to check the updates without revealing them,',
+    b.append(F.box(30, 520, 1180, 96, ['Blockchain-based PPML designs seek both: to verify the updates without disclosing them,',
                                        'and to replace the trusted aggregator with the nodes of a ledger'], fill=FG.GOLD, stroke=FG.GOLD_EDGE, size=S20))
     return F.render('problem', W, H, ''.join(b))
 
