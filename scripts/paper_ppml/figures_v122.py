@@ -220,6 +220,7 @@ def _legend(x, y, items, size):
 
 SURVEY_CODES = [('NGI', 'NG-IoT setting'), ('BCV', 'blockchain and verification of updates'), ('DPL', 'data-protection law'),
                 ('POI', 'poisoning'), ('MFP', 'malicious or fake participants'), ('FRD', 'free riding')]
+DESIGN_NAMES = {'n3855': 'AZKP-TFL', 'N020': 'RBPFL', 'r0284': 'RCECM'}   # names the studies give their designs, used where a label repeats
 DESIGN_CODES = [('CON', 'update concealed from the aggregator'), ('NTP', 'no trusted party, as the study claims'),
                 ('NPD', 'no personal data on the ledger'), ('PPV', 'privacy-preserving verification: each update verified without the verifier observing it'),
                 ('ATT', 'attack on the learning tested'), ('DEV', 'cost measured on device-class hardware')]
@@ -252,11 +253,22 @@ def design_map(fig_name='design_map'):
     """the 45 designs against six properties aligned with RQ1 to RQ4, one panel per main role of the blockchain (Section IV-B)"""
     refs = json.loads((ROOT / 'myliteraturereviewpaper' / 'ppml2026' / 'refs.json').read_text(encoding='utf-8'))
     heads = [c for c, _ in DESIGN_CODES]
-    groups = {'1': [], '2': [], '3': []}
+    groups, keyed = {'1': [], '2': [], '3': []}, []
     for r in _md_rows('gaps'):
         if r[0] == 'All designs':
             continue
-        groups[r[2]].append((_label(r[0], r[1], refs), ['Yes' if x == 'Yes' else 'No' for x in r[3:9]], False))
+        keyed.append((r[2], r[0].strip('[]@ '), _label(r[0], r[1], refs), ['Yes' if x == 'Yes' else 'No' for x in r[3:9]]))
+    # V124: two designs with the same first author and year are told apart by the design's own name (the author's read of V123)
+    count = {}
+    for _, _, lab, _ in keyed:
+        count[lab] = count.get(lab, 0) + 1
+    for g, k, lab, grades in keyed:
+        if count[lab] > 1 and k in DESIGN_NAMES:
+            lab = f'{lab}, {DESIGN_NAMES[k]}'
+        groups[g].append((lab, grades, False))
+    labels = [lab for v in groups.values() for lab, _, _ in v]
+    if len(labels) != len(set(labels)):
+        raise SystemExit(f'design map: labels not unique: {sorted(l for l in labels if labels.count(l) > 1)}; add the names to DESIGN_NAMES')
     titles = {'1': ['Verification of updates', 'on the blockchain'], '2': ['The blockchain', 'as aggregator'],
               '3': ['Recording, access control', 'and incentives']}
     size, cell, gap = 21, 28, 4
