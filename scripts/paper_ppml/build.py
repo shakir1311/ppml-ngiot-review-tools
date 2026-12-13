@@ -407,7 +407,7 @@ def check_group_counts(src):
     seen = set()
     for b in blocks:
         m = re.match(r'\*([^*\n]+)\*\s+(\w+) (designs|surveys)\b', b)
-        if not m:
+        if not m or m.group(2).lower() not in WORDS:      # V126: a run-in heading followed by "Most designs" or "The designs" heads no counted group
             continue
         n = len(re.findall(r'\{\{STUDY:\w+\}\}', b))
         if n == 0 and m.group(3) == 'surveys':

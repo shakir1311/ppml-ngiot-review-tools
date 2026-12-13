@@ -330,8 +330,8 @@ def declaration_tables():
     The model versions are those recorded in the session logs of the review (a documentation lookup aside)."""
     md_table('declarations', 'Declarations', ['Declaration', 'Statement'], [
         ['Author contributions', 'TBD.'],
-        ['Use of generative AI', 'Claude (Anthropic), used through Claude Code, versions 2.1.283 to 2.1.296 (https://code.claude.com), with the '
-                                 'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5 and Claude Fable 5.1. {{TAB:ai_use}} lists its uses and the checks on them.'],
+        ['Use of generative AI', 'Claude (Anthropic), used through Claude Code, versions 2.1.283 to 2.1.346 (https://code.claude.com), with the '
+                                 'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Fable 5.2. {{TAB:ai_use}} lists its uses and the checks on them.'],
         ['Registration and protocol', 'Registration: TBD. The protocol, search strings and eligibility criteria, with every '
                                       'refinement, are kept with the review records.'],
         ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records, '

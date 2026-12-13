@@ -166,6 +166,10 @@ CLAIMS = [
  ('IV-E (V112): ZKPs used by more designs than list them as a privacy-preserving technique', s['zk_used'] > s['mech_zkp']),
  ('VI (V102): the supplementary search with ledger and zero-knowledge terms: its candidates, the reports kept, those assessed and found eligible',
   s['szk_assessed'] + s['szk_not_retrieved'] == s['szk_kept'] and s['szk_eligible_designs'] + s['szk_eligible_surveys'] + s['szk_excluded'] == s['szk_assessed']),
+ ('IV-C (V126): the number of techniques a design combines does not indicate concealment (more designs combine two or more than conceal the update)',
+  s['mech_two_or_more'] > s['hk_hidden']),
+ ('V-A (V126): fewer than half of the designs that address poisoning test it', s['tested_poisoning'] < s['claimed_poisoning'] / 2),
+ ('V-A (V126): in most of the designs that use ZKPs, the proof concerns a property other than the update or its training', s['zk_not_update'] > s['zk_used'] / 2),
 ]
 bad = 0
 for what, ok in CLAIMS:
