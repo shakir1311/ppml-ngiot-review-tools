@@ -2,7 +2,8 @@
 """Run every check of a paper version in one step, as the last gate before rendering, and fail if any check fails (added for V119,
 after a wording fix made after the checks left V118's term check failing). Runs build.py --check, abstract_check, terms_check,
 check_figures, verify_tables, verify_v68, fields_check, check_claims_v68, the banned and conversational findings of style_check, the
-humanizer_check guard against the previous version and the author-check anchors. Needs PPML_PARTS_NAME, PPML_PARTS and PPML_STUDIES
+humanizer_check guard against the previous version, the author-check anchors and (since V131) the rules L05, L07 and L13 of the skill
+write-as-rathore found by rathore_read.py. Needs PPML_PARTS_NAME, PPML_PARTS and PPML_STUDIES
 set for the version, like build.py. Usage: python3 scripts/paper_ppml/check_all.py <version> <previous version>
 """
 import json, pathlib, re, subprocess, sys
@@ -32,6 +33,12 @@ def main(v, prev):
         ('banned and conversational words', ['style_check.py', v],
          lambda rc, out: not any(l.startswith(('[banned', '[conversational', '[additive')) for l in out)),
         ('guard (no number, citation or marker lost)', ['humanizer_check.py', 'guard', prev, v], lambda rc, out: True),
+        # V131 (the author, 14 December 2026: the style of Dr Rathore "baked permanently" into the workspace): the rules of the skill
+        # write-as-rathore that a script can see without false alarms block emission: L05 idioms, L07 studies cited by number only,
+        # L13 a design, group or test as the actor (rathore_read.py names the lesson of every finding)
+        ('write-as-rathore rules L05, L07, L13', ['rathore_read.py', v],
+         lambda rc, out: rc == 0 and not any(f'{c}:' in (PPML / 'build' / f'RATHORE-SCRIPT-READ-V{v}.md').read_text(encoding='utf-8')
+                                            for c in ('L05', 'L07', 'L13'))),
     ]
     for name, args, ok in checks:
         rc, out = run(args)

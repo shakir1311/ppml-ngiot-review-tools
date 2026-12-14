@@ -101,7 +101,7 @@ CLAIMS = [
  ('V-E/VII-A (V98): only a few designs link their code', s['code_yes'] < P / 10),
  ('V-C/VI-A/VIII (V98): most designs name the edge, but few measured their cost there', s['en_edge'] > P / 2 and s['where_device_class'] < P / 4),
  ('V-C (V98): edge computing is the enabler named most often', s['en_edge'] > max(s['en_5g_6g'], s['en_cloud'], s['en_mec'])),
- ('V-C (V98): fewer still measured over a network link than on device-class hardware', s['network_measured'] < s['where_device_class']),
+ ('V-C (V98): fewer still measured over a network link than on device-class hardware', s['network_measured_own'] < s['where_device_class']),
  ('V-B (V98): group 1, the check usually observes what it checks', s['grp1_sees'] > s['grp1_n'] / 2),
  ('V-B (V98): group 2 conceals the update from the aggregator most often of the three groups',
   s['grp2_hid'] / s['grp2_n'] > max(s['grp1_hid'] / s['grp1_n'], s['grp3_hid'] / s['grp3_n'])),
@@ -128,7 +128,7 @@ CLAIMS = [
  ('VI-B (V101): several designs that test an attack leave the attack undescribed', len(c['attack_not_described']) >= 3),
  ('IV-D/V-B (V128): RBPFL (N020) is the only design that addresses erasure', c['erasure_addressed'] == ['N020']),
  ('VI-B (V101): the three designs that verify an update without observing it are N004, N015 and n1640', c['cc_content_no'] == ['N004', 'N015', 'n1640']),
- ('VI-B (V101): only a few designs measured a cost over a network link', s['network_measured'] < P / 10),
+ ('VI-B (V101): only a few designs measured their own cost over a network link', s['network_measured_own'] < P / 10),
  # V102: the claims of the story-first revision (8 December 2026)
  ('abstract/V-A/VII (V102, V123): privacy and security rarely meet: no design has more than four of the six properties aligned with the RQs, none has all, '
   'and fewer than a quarter both conceal the update from the aggregator and test an attack',

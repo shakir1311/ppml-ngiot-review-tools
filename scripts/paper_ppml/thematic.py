@@ -158,6 +158,7 @@ def stats(S, fin):
     count('fl', prim, 'P1', 'fl')
     s['device_measured'] = sum(V(sh, 'P1', 'device_measured') == 'yes' for sh in prim.values())
     s['network_measured'] = sum(V(sh, 'P1', 'network_measured') == 'yes' for sh in prim.values())
+    s['network_measured_own'] = sum(1 for sh in prim.values() if network_own(sh))   # V131: a baseline's measurement (RBPFL) is not the design's own
     s['en_5g_link'] = sum('5G-6G' in L(sh, 'P1', 'enablers') and V(sh, 'P1', 'network_measured') == 'yes' for sh in prim.values())   # 5G made visible (V41)
     count('mech', prim, 'P2', 'mechanisms')
     count('prot', prim, 'P2', 'protects')
