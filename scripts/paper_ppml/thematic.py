@@ -309,7 +309,7 @@ def cite_lists(S, fin):
 OTHER_CHECKED = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity'}
 
 # ------------------------------------------------------------------ quality appraisal (Yes 1, Partial 0.5, No 0)
-QA_PRIMARY = [('QA1', 'Is the evaluation run on named data sets?'), ('QA2', 'Is the design compared with named baselines?'),
+QA_PRIMARY = [('QA1', 'Does the evaluation use named data sets?'), ('QA2', 'Is the design compared with named baselines?'),
               ('QA3', 'Does it test every attack on the learning or on privacy that it claims to counter?'),
               ('QA4', 'Does it report a cost measured on device-class hardware or over a network link?'),
               ('QA5', 'Does it provide a link to its code?'), ('QA6', 'Are its claims, values and results reported consistently?')]
@@ -318,7 +318,7 @@ QA_SECONDARY = [('QS1', 'Are the databases searched named?'), ('QS2', 'Is the pe
 QA_DESCRIPTION = {
     'QA1': 'Yes: at least one named data set; Partial: data sets described but none named; No: no data set.',
     'QA2': 'Yes: compared with at least one named scheme; No: none.',
-    'QA3': 'Yes: the study reports an experiment or simulation that runs every attack on the learning or on privacy it claims to counter; Partial: some of them; No: none reported, or none claimed.',
+    'QA3': 'Yes: the study reports an experiment or simulation that executes every attack on the learning or on privacy it claims to counter; Partial: some of them; No: none reported, or none claimed.',
     'QA4': 'Yes: the study reports a cost of the design measured on device-class hardware or over a network link; Partial: a network link measured for a baseline only; No: neither reported.',
     'QA5': 'Yes: the study provides a link to its code; No: no link is provided.',
     'QA6': 'Yes: no inconsistency found; Partial: one minor inconsistency; No: a value, claim or protocol step that differs between two places, or a result that the study claims but does not report.',

@@ -28,7 +28,7 @@ CLAIMS = [
  ('V takeaway (V85): for most designs the defence is described, not tested; most do not link code', s['no_attack_tested'] > P / 2 and s['code_yes'] < P / 2),
  ('II (V86): the privacy and fabric columns of the survey grid are nearly full, the free-riding column mostly empty, no row complete',
   s['sv_privacy_yes'] >= 0.9 * s['secondary'] and s['sv_fabric_yes'] >= 0.9 * s['secondary'] and s['sv_free_riding_no'] > s['secondary'] / 2 and s['sv_all_yes'] == 0),
- ('V-A (V86): most of the designs that test a named attack appeared in 2024 or later', s['c3_2024_on'] > s['gap3_c3'] / 2),
+ ('V-A (V86): most of the designs that test an attack on the learning appeared in 2024 or later', s['c3_2024_on'] > s['gap3_c3'] / 2),
  ('VIII (V85): each part (condition) is met by some design', s['gap3_c1'] > 0 and s['gap3_c2'] > 0 and s['gap3_c3'] > 0),
  ('VIII (V85): a design meets two of the three conditions at most, and only one does', s['gap3_max'] == 2 and s['gap3_two'] == 1),
  ('VIII (V85): few designs measure a cost on device-class hardware; most hide updates from the ledger nodes; most rely on a named party; most report no attack test',

@@ -54,7 +54,7 @@ DROPPED_V101 = {'conditions', 'experiment_setup', 'gap3', 'experiment_attacks_fu
 V101_INTROS = {'chars_primary_full': 'Every included design with its year, setting, enabling technologies, privacy-preserving techniques, ledger type, the verification it performs and the attacks it tests, every recorded category included; Section V-A gives the same table without the enabling technologies and without the categories recorded as "other".',
                'privacy': 'The designs using each privacy-preserving technique and those in which it conceals the update from the aggregator, with the studies behind every count, as drawn in {{FIG:sq2_privacy}}(a).',
                'ledger': 'The type of each ledger, what it does and what it stores, with the studies behind every count; {{FIG:sq2_privacy}}(b) draws what the ledgers store.',
-               'checks': 'Each design under the strongest check it performs and whether the verifying party observes the update, as drawn in {{FIG:sq3_checks}}, with the parties that verify and the studies behind every count.',
+               'checks': 'Each design under the strongest verification it performs and whether the verifying party observes the update, as drawn in {{FIG:sq3_checks}}, with the parties that verify and the studies behind every count.',
                'threats_full': 'Every threat the designs address, including the three that Section V-E leaves out: a single point of failure, tampering with records or models, and Byzantine validators or committee members.'}
 
 

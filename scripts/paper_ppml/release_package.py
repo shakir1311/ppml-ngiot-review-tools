@@ -192,7 +192,7 @@ def main(version):
     # the paper: parts, study paragraphs, build outputs, icons, references
     pp = ROOT / 'myliteraturereviewpaper' / 'ppml2026'
     counts['paper'] = copy_tree(pp, out / 'myliteraturereviewpaper' / 'ppml2026',
-                                keep=lambda r: r.parts[0] in (f'parts-v{version}', 'studies-v81', 'build', 'icons', 'refs.json') and not r.name.startswith(('AI-DETECT', 'LINKS-')))
+                                keep=lambda r: r.parts[0] in (f'parts-v{version}', 'studies-v81', 'build', 'icons', 'refs.json') and not r.name.startswith(('AI-DETECT', 'LINKS-', 'RATHORE-')))
     refs = json.loads((pp / 'refs.json').read_text(encoding='utf-8'))
     counts['foundations'] = 0
     for key in ('edpb2026', 'gdpr2016', 'page2021'):

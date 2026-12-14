@@ -177,10 +177,10 @@ def main():
         ks = [k for k in prim if year[k] == y]
         rows.append([y, dy[y], vy[y], sum(1 for k in ks if k in c3), sum(1 for k in ks if k in c1)])
         s[f'yr_{y}_designs'], s[f'yr_{y}_surveys'] = dy[y], vy[y]
-    s['c3_2024_on'] = sum(r[3] for r in rows if r[0] >= 2024)                    # designs testing a named attack, 2024 or later
+    s['c3_2024_on'] = sum(r[3] for r in rows if r[0] >= 2024)                    # designs testing an attack on the learning, 2024 or later
     s['c1_year_max'] = max(r[4] for r in rows)                                   # the most device-class-measured designs in any one year
     D.md_table('years_v68', 'Included studies per year',
-               ['Year', 'Designs', 'Surveys', 'Designs with a test of a named attack', 'Designs with a cost on device-class hardware'], rows)
+               ['Year', 'Designs', 'Surveys', 'Designs with a test of an attack on the learning', 'Designs with a cost on device-class hardware'], rows)
     rows = []
     for k in sorted(prim, key=lambda k: figures_v68.order_key(k, S, refs, year)):
         g = figures_v68.grades_of(k, S[k])
@@ -285,21 +285,21 @@ def main():
         s['szk_excluded'] = sum(1 for r in ft if r['vetted_decision'] == 'EXCLUDE')
     (B / 'stats.json').write_text(json.dumps(s, indent=1, ensure_ascii=False), encoding='utf-8')
     caps = {'roadmap': 'Roadmap of the review: from each question\'s data items, through the sections that answer it, to the open issue, the condition and the part of the agenda that takes it up',
-            'years': 'Included studies per year, with the designs that test a named attack and those that measure a cost on device-class hardware',
+            'years': 'Included studies per year, with the designs that test an attack on the learning and those that measure a cost on device-class hardware',
             'sq1_costs': 'Evaluation of the designs: (a) where they measured a cost; (b) where they were evaluated; (c) the largest scale they report',
-            'sq2_privacy': 'Privacy and trust in the designs: (a) privacy-preserving techniques, and those concealing the update from the aggregator; (b) what the ledgers store; (c) the parties still trusted',
-            'sq3_checks': 'What the designs verify, and whether the verifying party observes the update; each design is counted once, under the strongest check it performs',
+            'sq2_privacy': 'Privacy and trust in the designs: (a) the designs using each privacy-preserving technique, and those in which it conceals the update from the aggregator; (b) what the ledgers store; (c) the parties still trusted',
+            'sq3_checks': 'What the designs verify, and whether the verifying party observes the update; each design is counted once, under the strongest verification it performs',
             'survey_coverage': 'Subjects treated by each included survey, graded as in {{TAB:surveys_v68}}',
             'prim_coverage': 'What each design shows towards the three conditions, graded Yes, Partial or No from its record, with the number of designs graded Yes',
             'design': 'Reference design of the agenda in three layers: gateways train on their own data and send each update, with their model\'s answers on labelled test rows, as secret shares; validators mark the answers and sum the updates jointly, seeing neither whole; the ledger records fingerprints and verdicts only. A clean-label backdoor passes the test and stays open.',
             'prisma': 'Identification, screening and inclusion of the studies, as the PRISMA 2020 flow with both searches combined',
-            'architecture': 'Where learning, privacy protection, verification and the ledger sit on the tiers of the NG-IoT, and where threats arise',
+            'architecture': 'The placement of learning, privacy protection, verification and the ledger on the tiers of the NG-IoT, and the points at which threats arise',
             'threats': 'Threats addressed by the designs and threats tested experimentally',
-            'problem': 'Federated learning with one aggregator: what can go wrong, the conflict between privacy and security, and what blockchain-based designs set out to provide',
+            'problem': 'Federated learning with a single aggregator: its risks, the conflict between privacy and security, and the properties that blockchain-based designs are intended to provide',
             'organisation': 'Organisation of the review: the sections, the four research questions with the subsections that answer them, and the synthesis',
             'survey_map': 'Subjects treated by each related survey, graded Yes, Partial or No',
             'design_map': 'The included designs against six properties aligned with the research questions, by the main role of the blockchain',
-            'roles': 'The included designs by the main role of the blockchain, with what each group conceals and tests'}
+            'roles': 'The included designs by the main role of the blockchain, with the designs in each group that conceal the update and that report an attack test'}
     for folder in (os.environ.get('PPML_PARTS_NAME', 'parts-v78'),):      # the version being built; delivered versions are never rebuilt in place
         d = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / folder
         if d.is_dir():

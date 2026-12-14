@@ -779,9 +779,9 @@ def check_fig_prim_coverage():
 
 
 def check_years_v68():
-    """Table IV and Fig. 5: the studies per year, the designs of each year that test a named attack and those with a cost on device-class hardware"""
+    """Table IV and Fig. 5: the studies per year, the designs of each year that test an attack on the learning and those with a cost on device-class hardware"""
     head, rows = table('years_v68')
-    report('years_v68', 'columns', head, ['Year', 'Designs', 'Surveys', 'Designs with a test of a named attack', 'Designs with a cost on device-class hardware'])
+    report('years_v68', 'columns', head, ['Year', 'Designs', 'Surveys', 'Designs with a test of an attack on the learning', 'Designs with a cost on device-class hardware'])
     for r in rows:
         y = int(r[0]); ks = [k for k in PRIM if YEAR[k] == y]
         want = [sum(1 for k in PRIM if YEAR[k] == y), sum(1 for k in SEC if YEAR[k] == y),
@@ -790,7 +790,7 @@ def check_years_v68():
     d = fig('years'); ys = [str(y) for y in range(2020, 2027)]
     report('Fig years', 'categories', d['categories'], ys)
     want = {'Designs': lambda k, y: k in PRIM and YEAR[k] == y, 'Surveys': lambda k, y: k in SEC and YEAR[k] == y,
-            'Designs testing a named attack': lambda k, y: k in PRIM and YEAR[k] == y and any(conditions(k)[3:6]),
+            'Designs testing an attack on the learning': lambda k, y: k in PRIM and YEAR[k] == y and any(conditions(k)[3:6]),
             'Designs measuring a cost on device-class hardware': lambda k, y: k in PRIM and YEAR[k] == y and conditions(k)[0]}
     report('Fig years', 'series', [n for n, _, _ in d['series']], list(want))
     for name, col, vals_ in d['series']:

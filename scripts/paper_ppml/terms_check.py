@@ -42,7 +42,7 @@ TERMS = [
      r'test rows with known labels, the probes|labelled test rows, the probes|probe rows drawn from the validation split, so the probes carry labels|the probes, test rows with known labels', None),
     ('SQ1 to SQ3', r'\bSQ[123]\b', r'three study questions \(SQ1 to SQ3\)', None),
     ('RQ1 to RQ4 (V101)', r'\bRQ[1-4]\b', r'four research questions \(RQ1 to RQ4\)', None),
-    ('enclave', r'\benclaves?\b', r'enclave \(a protected (?:part|region) of a processor|inside an enclave that its host cannot read', None),
+    ('enclave', r'\benclaves?\b', r'enclave \((?:i\.e\., )?a protected (?:part|region) of a processor|inside an enclave that its host cannot read', None),
     ('fingerprint (a commitment)', r'\bfingerprints?\b', r'fingerprint of each update \(a commitment\)', None),
     ('secret shares', r'\bsecret shares?\b|\bsecret-shared\b', r'split into secret shares|secret sharing and masked secure aggregation split an update', None),
     ("anchor (FL-BC-IDS's committed predictions)", r'\banchors?\b|\banchor-sum\b',

@@ -331,7 +331,7 @@ def declaration_tables():
     md_table('declarations', 'Declarations', ['Declaration', 'Statement'], [
         ['Author contributions', 'TBD.'],
         ['Use of generative AI', 'Claude (Anthropic), used through Claude Code, versions 2.1.283 to 2.1.346 (https://code.claude.com), with the '
-                                 'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Fable 5.2. {{TAB:ai_use}} lists its uses and the checks on them.'],
+                                 'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Fable 5.2. {{TAB:ai_use}} lists its uses and the verification applied to them.'],
         ['Registration and protocol', 'Registration: TBD. The protocol, search strings and eligibility criteria, with every '
                                       'refinement, are kept with the review records.'],
         ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records, '
@@ -339,9 +339,9 @@ def declaration_tables():
                               'exports are not redistributed, in accordance with the publishers\' terms, and are available on request.'],
         ['Funding', 'TBD.'],
         ['Competing interests', 'TBD.']], widths=[22, 78])
-    md_table('ai_use', 'Use of generative AI in the review', ['Stage', 'Use of the tool, and the check on it'], [
-        ['Search', 'Drafted the search strings and the eligibility criteria and tested the strings against known studies; the reviewer approved them and ran every search.'],
-        ['Screening', 'Re-checked at title and abstract the records excluded under the pre-set rules or set aside by the focus rule, and screened the records of the supplementary search R-S1 that had not been screened in the main searches. The reviewer assessed every report it flagged at full text and made every inclusion decision.'],
+    md_table('ai_use', 'Use of generative AI in the review', ['Stage', 'Use of the tool, and its verification'], [
+        ['Search', 'Drafted the search strings and the eligibility criteria and tested the strings against known studies; the reviewer approved them and conducted every search.'],
+        ['Screening', 'Re-screened at title and abstract the records excluded under the pre-set rules or set aside by the focus rule, and screened the records of the supplementary search R-S1 that had not been screened in the main searches. The reviewer assessed at full text every report that the model flagged and made every inclusion decision.'],
         ['Data extraction', 'Drafted the extraction answers with their page-cited quotations and the summaries of the studies; the reviewer verified every answer and quotation against the source.'],
         ['Analysis', 'Wrote the scripts that compute the counts, tables and figures from the extracted data; an independent script recomputes every table.'],
         ['Writing', 'Drafted the text of the manuscript; the authors reviewed it and are responsible for its content.']], widths=[14, 86])

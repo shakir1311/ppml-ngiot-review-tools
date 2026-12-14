@@ -72,12 +72,12 @@ def roadmap(s):
 
 def years(fin, att, dev):
     """the included studies per year: designs and surveys, and (V95, from Table IV of V94) the designs of each year that test a
-    named attack (C3) and those that measure a cost on device-class hardware (C1); att and dev map a year to those counts"""
+    attack on the learning (C3) and those that measure a cost on device-class hardware (C1); att and dev map a year to those counts"""
     ys = list(range(2020, 2027))
     d = {y: sum(1 for r in fin if int(r['year']) == y and r['kind'] == 'primary') for y in ys}
     v = {y: sum(1 for r in fin if int(r['year']) == y and r['kind'] == 'secondary') for y in ys}
     series = [('Designs', FG.SOLID[0], d), ('Surveys', FG.SOLID[2], v),
-              ('Designs testing a named attack', FG.SOLID[3], att), ('Designs measuring a cost on device-class hardware', FG.SOLID[4], dev)]
+              ('Designs testing an attack on the learning', FG.SOLID[3], att), ('Designs measuring a cost on device-class hardware', FG.SOLID[4], dev)]
     W, lw, bh, bw, step, fs = 980, 40, 300, 25, 28, 18
     top = 116
     H = top + bh + 50
