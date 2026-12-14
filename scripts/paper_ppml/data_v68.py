@@ -299,7 +299,7 @@ def main():
             'organisation': 'Organisation of the review: the sections, the four research questions with the subsections that answer them, and the synthesis',
             'survey_map': 'Subjects treated by each related survey, graded Yes, Partial or No',
             'design_map': 'The included designs against six properties aligned with the research questions, by the main role of the blockchain',
-            'roles': 'The included designs by the main role of the blockchain, with the designs in each group that conceal the update and that report an attack test'}
+            'roles': 'The included designs by the main role of the blockchain, with the designs in each group that conceal the update from the aggregator and that test an attack on the learning'}
     for folder in (os.environ.get('PPML_PARTS_NAME', 'parts-v78'),):      # the version being built; delivered versions are never rebuilt in place
         d = ROOT / 'myliteraturereviewpaper' / 'ppml2026' / folder
         if d.is_dir():

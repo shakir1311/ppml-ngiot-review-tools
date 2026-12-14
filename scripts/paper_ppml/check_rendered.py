@@ -79,7 +79,8 @@ def note_pages(pdf, version, pieces):
     n = int(re.search(r'Pages:\s+(\d+)', info).group(1))
     text = {pg: re.sub(r'\s+', ' ', subprocess.run(['pdftotext', '-f', str(pg), '-l', str(pg), str(pdf), '-'], capture_output=True, text=True).stdout)
             for pg in range(1, n + 1)}
-    return {t: (next((pg for pg, tx in text.items() if head in tx), None), pieces.get(t, [])) for t, head in notes.items()}
+    q = lambda s: re.sub(r"[“”„″\"‘’‚′`´']", '', s)   # quotation marks ignored: LaTeX prints ‘‘ ’’ (V128: a note opening on a quotation)
+    return {t: (next((pg for pg, tx in text.items() if q(head) in q(tx)), None), pieces.get(t, [])) for t, head in notes.items()}
 
 
 def float_drift(pdf):

@@ -137,7 +137,7 @@ def ledger_checks(k):
     roles = set(vals(k, 'P3', 'roles'))
     if 'update-verification' in roles and k not in NOT_CONTENT and what_checked(k) == 'content':
         return True
-    return 'proof-verification' in roles and ZK_RELATION.get(k) in ('bound', 'training')   # the role is the on-ledger record (V89)
+    return 'proof-verification' in roles and ZK_RELATION.get(k) in ('bound', 'training', 'unspecified-update')   # the role is the on-ledger record (V89); V128: a proof about each update whose statement is unspecified counts, as a stated validation does
 
 
 ledger_checks_agg = lambda k: (not ledger_checks(k) and 'proof-verification' in vals(k, 'P3', 'roles') and ZK_RELATION.get(k) == 'aggregation')

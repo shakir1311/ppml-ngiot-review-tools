@@ -26,6 +26,8 @@ def main(v, prev):
         ('tables recount', ['verify_tables.py', v], lambda rc, out: out and out[-1].strip().startswith('0 difference')),
         ('records recount', ['verify_v68.py'], lambda rc, out: out and out[-1].strip().startswith('0 difference')),
         ('record fields', ['fields_check.py'], lambda rc, out: out and '0 ghost' in out[-1]),
+        ('record tags verified (vocabulary, types, a quotation for every tag once set by keyword)', ['check_record_tags.py'],
+         lambda rc, out: rc == 0 and out and out[-1].rstrip().endswith('0 problem(s)')),   # V128: the fact check of 14 December 2026
         ('worded claims', ['check_claims_v68.py'], lambda rc, out: out and re.search(r'\b0 fail\b', out[-1]) is not None),
         ('banned and conversational words', ['style_check.py', v],
          lambda rc, out: not any(l.startswith(('[banned', '[conversational', '[additive')) for l in out)),

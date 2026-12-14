@@ -38,7 +38,7 @@ CLAIMS = [
   all(field(k, 'trust') == 'subject' and field(k, 'blockchain') == 'subject' for k in ('S005', 'S007', 'S014', 'S016', 'S018', 'S021', 'p0013', 'n3837'))),
  ('V-A: the field is young: most designs appeared in 2024 or later', s['prim_2024_on'] > P / 2),
  ('V-B: general IoT and vehicular are the settings named most', s['set_iot_general'] >= s['set_iov_vehicular'] >= max(s['set_iiot'], s['set_iomt_healthcare'], s['set_smart_grid_energy'], s['set_smart_city_home'])),
- ('V-B: every design reports some cost', s['cost_any'] == P and s['cost_none'] == 0),
+ ('IV-F (V128): all but cost_none designs report some cost', s['cost_any'] + s['cost_none'] == P and s['cost_any'] > P / 2),
  ('V-B: the six device-class designs: two on two to six Raspberry Pi boards (N008, N009) are among them', {'N008', 'N009', 'n3910', 'r0043'} <= set(c['device_measured']) and len(c['device_measured']) == 6),
  ('V-B: none of the device-class designs that name their hardware runs on a microcontroller-class sensor', hw_ok),
  ('V-C: the aggregator sees the updates in most designs', s['hid_server_aggregator'] < P / 2),
@@ -50,22 +50,25 @@ CLAIMS = [
  ('VI-A: mechanisms are often combined (two or more in most)', s['mech_two_or_more'] > P / 2),
  ('V-D/VI-A: denial of service is tested by none', s['tested_dos_ddos'] == 0),
  ('VI-A: claims run ahead of tests for every named threat', all(s[f'claimed_{t}'] > s[f'tested_{t}'] for t in ('poisoning', 'byzantine_malicious', 'sybil_fake', 'free_riding'))),
- ('VI-A: the evaluation is mostly simulation, at scales below a thousand clients', s['env_simulation'] > P / 2 and s['scale_over_1_000'] == 0),
+ ('IV-F (V128): the designs were evaluated mostly in simulation, and where a scale is stated it is one hundred or fewer in most designs',
+  s['env_simulation'] > P / 2 and s['scale_up_to_10'] + s['scale_11_to_100'] > (P - s['scale_not_stated']) / 2),
  ('VI-B: the one design meeting two conditions is N004 (C2 and C3)', c['gap3_two'] == ['N004'] and 'N004' in c['gap3_c2'] and 'N004' in c['gap3_c3']),
  ('VI-B: no design measured on device-class hardware also reports a test against a named threat', not any(k in c['device_measured'] for k in c['gap3_c3'])),
  ('VIII: the checker sees the updates it checks in most designs that check', (s['sees_yes'] + s['sees_partly']) > (P - s['checker_none']) / 2),
  ('V-D: ZKPs that establish a stated property of the update are the minority of ZKP uses', s['zk_stated_update'] < s['zk_used'] / 2),
  ('V takeaway: most designs measure on servers or in simulation', s['where_server_workstation'] + s['where_simulation'] > P / 2),
- ('VI-B: every design shows at least one step: all with no Yes have a Partial', s['cond_any_partial'] == s['cond_zero']),
+ # retired in V128: the sentence of V100 and earlier on the steps of the conditions is no longer in the paper
  ('abstract/VI-A (V89): no design reports a test against denial of service', s['tested_dos_ddos'] == 0),
  ('VI-B (V89): in most designs a party that checks or aggregates sees an individual update (C2 unmet in most)', s['gap3_c2'] < P / 2),
  ('VI-B (V89): most designs report no test against poisoning, malicious or fake participants or free riding (C3 unmet in most)', s['gap3_c3'] < P / 2),
- ('VI-A (V89): the server, aggregator or task publisher is the party most often trusted',
-  s['trusted_server_aggregator'] == max(v for k, v in s.items() if k.startswith('trusted_') and k not in ('trusted_any_party', 'trusted_none', 'trusted_not_stated', 'trusted_other'))),
+ ('IV-D/V-A (V128): an honest majority of a committee or of the nodes is the trust most often placed, and several designs still trust the server, aggregator or task publisher',
+  s['trusted_committee_honest_majority'] == max(v for k, v in s.items() if k.startswith('trusted_') and k not in ('trusted_any_party', 'trusted_none', 'trusted_not_stated', 'trusted_other'))
+  and s['trusted_server_aggregator'] >= 3),
  # V95: the sentences that read the result charts
- ('V-C (V95): computation or training time and communication are the costs reported most often',
-  min(s['cost_computation_time'], s['cost_communication']) >= max(s[k] for k in ('cost_latency', 'cost_storage', 'cost_throughput', 'cost_gas', 'cost_energy'))),
- ('V-C (V95): every design reports some cost', s['cost_any'] == P),
+ ('IV-F (V128): computation or training time is the cost reported most often, followed by latency and communication',
+  s['cost_computation_time'] > max(s['cost_latency'], s['cost_communication']) and min(s['cost_latency'], s['cost_communication'])
+  > max(s[k] for k in ('cost_storage', 'cost_throughput', 'cost_gas', 'cost_energy'))),
+ # retired in V128: superseded by the registration of IV-F (V128) above (all but cost_none designs report some cost)
  ('V-C (V95): few designs measured a cost where an NG-IoT deployment would run (device-class hardware)', s['where_device_class'] < P / 4),
  ('V-D (V95): a confidentiality mechanism does not by itself conceal the update from the aggregator (HE, secret sharing, SMPC each fall short)',
   s['conceal_he'] < s['mech_he'] and s['conceal_secret_sharing'] < s['mech_secret_sharing'] and s['conceal_smpc'] < s['mech_smpc']),
@@ -93,7 +96,7 @@ CLAIMS = [
   [(int(m.group(1)), int(m.group(2))) for m in re.finditer(r'(?m)^\| [^|]+ \| (\d+)[^|]*\| (\d+)[^|]*\|$', (B / 'tables' / 'threats.md').read_text(encoding='utf-8'))])),
  ('V-E/VI-A (V98): the evaluations are mostly simulations or experiments on servers; real devices and emulation are rare',
   s['env_simulation'] > P / 2 and s['env_server_experiment'] > P / 2 and s['env_real_devices'] + s['env_emulation'] < P / 4),
- ('V-E/VI-A (V98): one hundred clients or fewer in all but the 101-to-1,000 designs (none above a thousand)', s['scale_over_1_000'] == 0),
+ # retired in V128: the paper no longer states that no design exceeds a thousand clients (three do, after the record correction)
  ('V-E/VII-A (V98): only a few designs link their code', s['code_yes'] < P / 10),
  ('V-C/VI-A/VIII (V98): most designs name the edge, but few measured their cost there', s['en_edge'] > P / 2 and s['where_device_class'] < P / 4),
  ('V-C (V98): edge computing is the enabler named most often', s['en_edge'] > max(s['en_5g_6g'], s['en_cloud'], s['en_mec'])),
@@ -122,7 +125,7 @@ CLAIMS = [
   s['scale_up_to_10'] + s['scale_11_to_100'] > (P - s['scale_not_stated']) / 2),
  ('VI-B (V101): no design tests every attack it claims to counter (QA3)', s['qa_qa3_yes'] == 0),
  ('VI-B (V101): several designs that test an attack leave the attack undescribed', len(c['attack_not_described']) >= 3),
- ('VI-B (V101): RBPFL (N020) is one of the three designs that address erasure', 'N020' in c['erasure_addressed'] and len(c['erasure_addressed']) == 3),
+ ('IV-D/V-B (V128): RBPFL (N020) is the only design that addresses erasure', c['erasure_addressed'] == ['N020']),
  ('VI-B (V101): the three designs that verify an update without observing it are N004, N015 and n1640', c['cc_content_no'] == ['N004', 'N015', 'n1640']),
  ('VI-B (V101): only a few designs measured a cost over a network link', s['network_measured'] < P / 10),
  # V102: the claims of the story-first revision (8 December 2026)
@@ -142,9 +145,9 @@ CLAIMS = [
   s['gaps_max'] == 4 and c['gaps_max_designs'] == ['N004'] and c['gaps_rows']['N004']['concealed']
   and c['gaps_rows']['N004']['no_personal_data_on_the_ledger'] and c['gaps_rows']['N004']['privacy_preserving_verification']
   and c['gaps_rows']['N004']['attack_tested'] and sum(c['gaps_rows']['N004'].values()) == 4),
- ('IV-G (V123): independence from a trusted party and privacy-preserving verification are the rarest properties, equal in count',
-  s['gaps_col_no_trusted_party'] == s['gaps_col_privacy_preserving_verification']
-  == min(v for k, v in s.items() if k.startswith('gaps_col_'))),
+ ('IV-G (V128): the claim that no party need be trusted is the rarest property, followed by privacy-preserving verification',
+  s['gaps_col_no_trusted_party'] < s['gaps_col_privacy_preserving_verification']
+  < min(v for k, v in s.items() if k.startswith('gaps_col_') and k not in ('gaps_col_no_trusted_party', 'gaps_col_privacy_preserving_verification'))),
  ('IV-G (V123): the columns of the gap map agree with the counts the text gives elsewhere',
   (s['gaps_col_no_trusted_party'], s['gaps_col_privacy_preserving_verification'], s['gaps_col_attack_tested'], s['gaps_col_cost_on_device'],
    s['gaps_col_no_personal_data_on_the_ledger'])
@@ -154,9 +157,8 @@ CLAIMS = [
  # V103: the abstract, the opening and the Conclusion from the author's eight answers (8 December 2026)
  ('abstract/VII (V103): security is often claimed but not tested (every threat), none tests denial of service; poisoning claimed by more than tested',
   all(s[f'claimed_{t}'] > s[f'tested_{t}'] for t in ('poisoning', 'byzantine_malicious', 'sybil_fake', 'free_riding')) and s['tested_dos_ddos'] == 0),
- ('abstract/VII (V103): few check an update without seeing it; most rely on a trusted party, most often the server or aggregator the ledger was meant to replace',
-  s['cc_content_no'] <= P / 10 and s['trusted_any_party'] > P / 2 and s['trusted_server_aggregator'] == max(v for k, v in s.items() if k.startswith('trusted_')
-  and k not in ('trusted_any_party', 'trusted_none', 'trusted_not_stated', 'trusted_other'))),
+ ('abstract/VII (V128): few verify an update without observing it; most rely on a trusted party, and several still trust the server or aggregator the ledger was meant to replace',
+  s['cc_content_no'] <= P / 10 and s['trusted_any_party'] > P / 2 and s['trusted_server_aggregator'] >= 3),
  ('VII (V103, V123): no design has more than four of the six properties', s['gaps_max'] == 4 and s['gaps_all'] == 0),
  ('I-A (V109, V123): all the related surveys treat privacy techniques (stated in the key of the survey map); no design has more than four of the six properties',
   s['sv_privacy_yes'] == s['secondary'] and s['gaps_max'] == 4),

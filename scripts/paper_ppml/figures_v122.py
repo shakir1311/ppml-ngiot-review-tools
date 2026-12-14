@@ -91,7 +91,7 @@ def problem(fig_name='problem'):
     b.append(icon('warning', 406, 290, 44, RED_D))
     b.append(F.text(460, 312, ['Must be trusted', 'by all participants'], S20, 'normal', 'start', F.INK))
     b.append(bold_arrow(515, 269, 515, 242, color=RED_D))
-    b.append(F.text(940, 28, ['What can go wrong'], S22, 'bold', 'middle', RED_D))
+    b.append(F.text(940, 28, ['Risks of a single aggregator'], S22, 'bold', 'middle', RED_D))
     tiles = [('eye', 'Leakage', ['An update reveals', 'the training data']),
              ('skull', 'Poisoning', ['A corrupted update', 'damages the model']),
              ('mask-happy', 'Fake participants', ['One attacker with', 'many identities']),
@@ -116,7 +116,7 @@ def problem(fig_name='problem'):
     b.append(icon('cube', 40, 586, 64))
     b.append(F.text(124, 596, ['BLOCKCHAIN-BASED PPML'], S20, 'bold', 'start', NAVY))
     b.append(F.text(124, 644, ['The nodes of a ledger replace the trusted aggregator and verify the updates,',
-                               'while privacy-preserving techniques keep the updates confidential'], S20, 'normal', 'start'))
+                               'while privacy-preserving techniques preserve the confidentiality of the updates'], S20, 'normal', 'start'))
     return F.render(fig_name, W, H, ''.join(b))
 
 

@@ -538,7 +538,8 @@ LEDGER_CHECK_NOT_CONTENT = {
 }
 
 
-LEDGER_UPDATE_RELATIONS = ('bound', 'training')   # stated relations about each update or its training (II-A: by the relation stated)
+LEDGER_UPDATE_RELATIONS = ('bound', 'training', 'unspecified-update')   # a proof about each update or its training; V128: also one
+# whose statement the paper does not specify, as a stated validation of each update counts (the fact check of 14 December 2026)
 
 
 def zk_on_ledger(sh):
@@ -1032,4 +1033,7 @@ def tables(S, fin, s, md_table):
             cells[2] = OTHER_CHECKED[r[0][2:-1]]
         short_rows.append([r[0], r[1], no_comm(r[2])] + cells)
     md_table('chars_primary', 'Characteristics of the included designs',
-             ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'], short_rows, widths=[11, 6, 16, 19, 13, 19, 16])
+             ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'], short_rows, widths=[11, 6, 16, 19, 13, 19, 16],
+             note='"Attacks tested" gives the review\'s categories; "tampering" includes interference with model data in transit or on a '
+                  'server, and "Byzantine" includes Byzantine committee members or validators. Other attacks are named in the design '
+                  'paragraphs and in Table S3 of the supporting document.')   # V128: the column's categories explained (the author's fact check of 14 December 2026)
