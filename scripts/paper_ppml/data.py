@@ -332,7 +332,9 @@ def declaration_tables():
         ['Author contributions', 'TBD.'],
         ['Use of generative AI', 'Claude (Anthropic), used through Claude Code, versions 2.1.283 to 2.1.346 (https://code.claude.com), with the '
                                  'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Fable 5.2. {{TAB:ai_use}} lists its uses and the verification applied to them.'],
-        ['Registration and protocol', 'Registration: TBD. The protocol, search strings and eligibility criteria, with every '
+        # V130: the author, 14 December 2026: "no, it was not registered" (was TBD, an author fact)
+        # V130: the author, 14 December 2026: "no, it was not registered" (an author fact; it read TBD until then)
+        ['Registration and protocol', 'Registration: the review protocol was not registered. The protocol, search strings and eligibility criteria, with every '
                                       'refinement, are retained with the review records.'],
         ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records, '
                               'and the scripts that compute every count, table and figure are maintained at <https://github.com/shakir1311/ppml-ngiot-review-tools> and archived at Zenodo under the MIT licence (DOI of all versions: <https://doi.org/10.5281/zenodo.23895401>, which resolves to the latest version). The quotations of the papers and the database '
@@ -462,7 +464,7 @@ def prisma_checklist():
         ['', '21', 'Reporting biases.', 'Section X'],
         ['', '22', 'Certainty of evidence.', 'Sections IV-C, VII-A'],
         ['Discussion', '23a–d', 'Interpretation, limitations of the evidence and of the review, implications.', 'Sections VII–X'],
-        ['Other information', '24a–c', 'Registration and protocol; amendments.', 'Declarations (protocol and refinements kept with the records)'],
+        ['Other information', '24a–c', 'Registration and protocol; amendments.', 'Declarations (protocol and refinements retained with the records)'],
         ['', '25', 'Support.', 'Declarations'],
         ['', '26', 'Competing interests.', 'Declarations'],
         ['', '27', 'Availability of data, code and other materials.', 'Declarations']]
