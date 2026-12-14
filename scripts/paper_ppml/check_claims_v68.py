@@ -26,14 +26,15 @@ CLAIMS = [
  ('VI takeaway (V85): most designs still rely on a named party', s['trusted_any_party'] > P / 2),
  ('VI-A (V85): the update is hidden from the ledger nodes in most designs and still seen by the aggregator in most', s['hid_ledger_nodes'] > P / 2 and s['hid_server_aggregator'] < P / 2),
  ('V takeaway (V85): for most designs the defence is described, not tested; most do not link code', s['no_attack_tested'] > P / 2 and s['code_yes'] < P / 2),
- ('II (V86): the privacy and fabric columns of the survey grid are nearly full, the free-riding column mostly empty, no row complete',
-  s['sv_privacy_yes'] >= 0.9 * s['secondary'] and s['sv_fabric_yes'] >= 0.9 * s['secondary'] and s['sv_free_riding_no'] > s['secondary'] / 2 and s['sv_all_yes'] == 0),
+ ('II (V129): every survey treats privacy techniques (the note of the survey map), and no survey treats all seven subjects; the V86 claim on a '
+  'nearly full fabric column is no longer stated (the verification of V128 regraded Liu et al.)',
+  s['sv_privacy_yes'] == s['secondary'] and s['sv_all_yes'] == 0),
  ('V-A (V86): most of the designs that test an attack on the learning appeared in 2024 or later', s['c3_2024_on'] > s['gap3_c3'] / 2),
  ('VIII (V85): each part (condition) is met by some design', s['gap3_c1'] > 0 and s['gap3_c2'] > 0 and s['gap3_c3'] > 0),
  ('VIII (V85): a design meets two of the three conditions at most, and only one does', s['gap3_max'] == 2 and s['gap3_two'] == 1),
  ('VIII (V85): few designs measure a cost on device-class hardware; most hide updates from the ledger nodes; most rely on a named party; most report no attack test',
   s['where_device_class'] < P / 4 and s['hid_ledger_nodes'] > P / 2 and s['trusted_any_party'] > P / 2 and s['no_attack_tested'] > P / 2),
- ('II: one survey treats the four subjects and the three threats together; none treats all eight', s['sv_core_and_threats'] == 1 and s['sv_all_yes'] == 0),
+ ('II (V129): no survey treats all seven subjects; the closest, four surveys, treat five', s['sv_all_yes'] == 0 and s['sv_closest_n'] == 5 and s['sv_closest_count'] == 4),
  ('II: the eight surveys of blockchain-based FL are the surveys whose record grades the blockchain a subject of its own',
   all(field(k, 'trust') == 'subject' and field(k, 'blockchain') == 'subject' for k in ('S005', 'S007', 'S014', 'S016', 'S018', 'S021', 'p0013', 'n3837'))),
  ('V-A: the field is young: most designs appeared in 2024 or later', s['prim_2024_on'] > P / 2),
@@ -105,10 +106,10 @@ CLAIMS = [
  ('V-B (V98): group 2 conceals the update from the aggregator most often of the three groups',
   s['grp2_hid'] / s['grp2_n'] > max(s['grp1_hid'] / s['grp1_n'], s['grp3_hid'] / s['grp3_n'])),
  ('V-B (V98): the three groups hold every design once', s['grp1_n'] + s['grp2_n'] + s['grp3_n'] == P),
- ('III (V98): the closest survey (Issa et al., S007) treats the core subjects and the threats and mentions data-protection law only in passing',
-  c['sv_core_and_threats'] == ['S007'] and field('S007', 'regulation') == 'mentioned'),
- ('III (V98): only three surveys treat data-protection law: Kucur, Laidi and Zaimia',
-  sorted(k for k in SH if field(k, 'regulation') == 'subject') == ['p0156', 'p0408', 'p0435']),
+ ('I-A (V129): the closest surveys (Ferrag, Tran-Truong, Shawkat and Khalaifat et al.) mention data-protection law only in passing and do not address free riding',
+  sorted(c['sv_closest']) == sorted(['S010', 'O078', 'S021', 'p0617']) and all(field(k, 'regulation') == 'mentioned' and field(k, 'free_riding') == 'absent' for k in c['sv_closest'])),
+ ('I-A (V129): only two surveys treat data-protection law: Kucur and Zaimia; Laidi et al. mention it',
+  sorted(k for k in SH if field(k, 'regulation') == 'subject') == ['p0156', 'p0435'] and field('p0408', 'regulation') == 'mentioned'),
  # V101: the claims of the standard rewrite (2 December 2026)
  ('abstract/V-C/VI-A/VIII (V101): ZKPs, HE and DP are the most common techniques, ZKPs the most common of all',
   s['mech_zkp'] >= s['mech_he'] >= s['mech_dp'] > max(v for k, v in s.items() if k.startswith('mech_') and 'other' not in k
@@ -172,6 +173,19 @@ CLAIMS = [
   s['mech_two_or_more'] > s['hk_hidden']),
  ('V-A (V126): fewer than half of the designs that address poisoning test it', s['tested_poisoning'] < s['claimed_poisoning'] / 2),
  ('V-A (V126): in most of the designs that use ZKPs, the proof concerns a property other than the update or its training', s['zk_not_update'] > s['zk_used'] / 2),
+ # V129: the claims of the first read as Dr Rathore of V129
+ ('IV-F (V129): most designs name their data sets (QA1) and their baselines (QA2); only a few report their results without an inconsistency (QA6)',
+  s['qa_qa1_yes'] > P / 2 and s['qa_qa2_yes'] > P / 2 and s['qa_qa6_yes'] <= P / 10 and s['qa_cons_no'] > P / 2),
+ ('IV-E (V129): compared with poisoning, a smaller share of the designs that address malicious or fake participants or free riding test them',
+  s['tested_mal_fake'] / s['claimed_mal_fake'] < s['tested_poisoning'] / s['claimed_poisoning'] and
+  s['tested_free_riding'] / s['claimed_free_riding'] < s['tested_poisoning'] / s['claimed_poisoning'] and s['tested_free_riding'] == 1),
+ ('IV-B (V129): group 1 conceals the update from the aggregator less often than groups 2 and 3; group 3 is the largest',
+  s['grp1_hid'] / s['grp1_n'] < min(s['grp2_hid'] / s['grp2_n'], s['grp3_hid'] / s['grp3_n']) and s['grp3_n'] > max(s['grp1_n'], s['grp2_n'])),
+ ('VII (V129): no design combines all the properties; few verify an update without observing it; most ledgers store data that would remain personal data',
+  s['gaps_all'] == 0 and s['gaps_col_privacy_preserving_verification'] <= P / 10 and s['gaps_col_no_personal_data_on_the_ledger'] < P / 2),
+ ('IV-A (V129): edge computing is the enabler named most often, considerably more often than 5G and 6G', s['en_edge'] >= 2 * s['en_5g_6g']),
+ ('II-E (V129): many designs also address a malicious or curious server or aggregator and collusion',
+  s['claimed_malicious_server_aggregator'] >= P / 3 and s['claimed_collusion'] >= P / 3),
 ]
 bad = 0
 for what, ok in CLAIMS:

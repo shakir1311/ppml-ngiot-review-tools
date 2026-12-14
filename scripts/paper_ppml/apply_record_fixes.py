@@ -8,7 +8,8 @@ matching on the notes (reframe_sheets.py) and never checked against the papers; 
 re-extracted them from the papers' verified text with quotations; this script applies their values:
 - `fields`: the five fields, set in whichever answer of the record holds them; each value other than none / not-stated / "not stated"
   must carry a quotation found on its page, and the quotations are added to that answer's evidence with the field they support;
-- `other_tags`: any other tag the readers corrected (old must match the record; the same quotation rule);
+- `other_tags`: any other tag the readers corrected (old must match the record; the same quotation rule; since V129 an absence, such as
+  no law named or a point the paper does not state, may instead carry `search_note`, the search that settled it, as the verifiers' do);
 - `narrative`: an exact clause of an answer's text replaced by its corrected clause (old must occur exactly once).
 Before a record changes, it is copied to notes-verifier/history/<id>/SHEET-before-fact-check-<stamp>.json; every change is logged in
 search-ppml/evidence/SHEET-CORRECTIONS-<date>.json. Anything rejected is listed and left unchanged. `paper_text` and `findings_settled`
@@ -107,14 +108,16 @@ def main(version, write):
                 key = holder(sheet, field)
                 vals = (sheet['answers'].get(key) or {}).get('values') or {} if key else {}
             ok, bad = quotes_ok(cid, t.get('quotes') or [])
-            if field not in vals or not ok or not t.get('quotes'):
+            # an absence (no law named, a point the paper does not state) has no quotation: it carries the search that settled it
+            absence = t.get('new') in ([], 'unclear', 'not-stated', 'not stated', 'not-addressed', 'none') and str(t.get('search_note', '')).strip()
+            if field not in vals or not ok or not (t.get('quotes') or absence):
                 rejected.append((cid, field, 'tag not in the record, or quotation missing or not found')); continue
             if vals[field] != t.get('old'):
                 rejected.append((cid, field, f'old value {t.get("old")!r} does not match the record {vals[field]!r}')); continue
             vals[field] = t['new']
             for q in t['quotes']:
                 sheet['answers'][key].setdefault('evidence', []).append({'page': int(q['page']), 'quote': q['quote'], 'supports': field})
-            changes.append({'answer': key, 'field': field, 'old': t['old'], 'new': t['new'], 'note': t.get('note', '')})
+            changes.append({'answer': key, 'field': field, 'old': t['old'], 'new': t['new'], 'note': t.get('note', '') or t.get('search_note', '')})
         for n in r.get('narrative') or []:
             a = sheet['answers'].get(n.get('answer'))
             if not a or str(a.get('answer', '')).count(n.get('old', '')) != 1 or not n.get('old'):

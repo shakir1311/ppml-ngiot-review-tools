@@ -44,6 +44,11 @@ def main():
     s['sv_core_yes'] = sum(1 for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('fabric', 'privacy', 'trust')))
     s['sv_threats_yes'] = sum(1 for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('poisoning', 'malicious_fake', 'free_riding')))
     s['sv_core_and_threats'] = sum(1 for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('fabric', 'privacy', 'trust', 'poisoning', 'malicious_fake', 'free_riding')))
+    # V129: the closest surveys, those that treat the most of the seven subjects (the verification of V128 regraded Issa et al.)
+    SEVEN = [f for f, _ in cols]
+    n_sub = {k: sum(T.V(S[k], 'S1', f) == 'subject' for f in SEVEN) for k in sec}
+    s['sv_closest_n'] = max(n_sub.values())
+    s['sv_closest_count'] = sum(1 for v in n_sub.values() if v == s['sv_closest_n'])
     # V112: every survey treats privacy techniques, so that column carries no information and is not shown (the count stays in sv_privacy_*)
     show = [i for i, (f, _) in enumerate(cols) if f != 'privacy']
     D.md_table('surveys_v68', 'Subjects treated by each related survey',
@@ -150,6 +155,8 @@ def main():
                'cost_gas': sorted(k for k in prim if 'gas' in T.L(S[k], 'P1', 'costs_reported')),
                'scale_over_100': sorted(k for k in prim if isinstance(scale[k], int) and scale[k] > 100),
                'sv_core_and_threats': sorted(k for k in sec if all(T.V(S[k], 'S1', f) == 'subject' for f in ('fabric', 'privacy', 'trust', 'poisoning', 'malicious_fake', 'free_riding'))),
+               'sv_closest': sorted((k for k in sec if sum(T.V(S[k], 'S1', f) == 'subject' for f, _ in cols) == s['sv_closest_n']),
+                                   key=lambda k: (year[k], k)),
                'trusted_not_stated': sorted(k for k in prim if 'not-stated' in T.L(S[k], 'P2', 'trusted'))})
     (B / 'cites.json').write_text(json.dumps(cl, indent=1), encoding='utf-8')
     D.md_table('items', 'Data items: the three answers of a design and the one answer of a survey, with the tags that fill the tables.',
@@ -286,7 +293,8 @@ def main():
     (B / 'stats.json').write_text(json.dumps(s, indent=1, ensure_ascii=False), encoding='utf-8')
     caps = {'roadmap': 'Roadmap of the review: from each question\'s data items, through the sections that answer it, to the open issue, the condition and the part of the agenda that takes it up',
             'years': 'Included studies per year, with the designs that test an attack on the learning and those that measure a cost on device-class hardware',
-            'sq1_costs': 'Evaluation of the designs: (a) where they measured a cost; (b) where they were evaluated; (c) the largest scale they report',
+            'sq1_costs': 'Evaluation of the designs: (a) where they measured a cost, with the designs that report no cost under "Where not stated"; '
+                         '(b) where they were evaluated; (c) the largest scale they report',
             'sq2_privacy': 'Privacy and trust in the designs: (a) the designs using each privacy-preserving technique, and those in which it conceals the update from the aggregator; (b) what the ledgers store; (c) the parties still trusted',
             'sq3_checks': 'What the designs verify, and whether the verifying party observes the update; each design is counted once, under the strongest verification it performs',
             'survey_coverage': 'Subjects treated by each included survey, graded as in {{TAB:surveys_v68}}',

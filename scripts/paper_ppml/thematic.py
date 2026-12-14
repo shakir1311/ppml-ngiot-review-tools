@@ -66,7 +66,11 @@ TRUST = {'server': 'the server', 'committee-validators-miners': 'an honest commi
 # definitions settled in the claims audit of V38
 LEARNING_ATTACKS = {'poisoning', 'backdoor', 'byzantine-malicious', 'sybil-fake', 'free-riding'}
 attacks_learning = lambda sh: [x for x in L(sh, 'P5', 'tested') if x in LEARNING_ATTACKS]   # the three threats of SQ4 (II-E; V57)
-NOT_MECHANISM = re.compile(r'data locality|instead of raw data|abstract only|named only', re.I)    # FL's own locality (EC4), or DP only named
+NOT_MECHANISM = re.compile(r'data locality|instead of raw data|abstract only|named only|introduction only|GAN-generated|gossip|'
+                           r'identity authentication|downsampled trend', re.I)
+# not a privacy-preserving technique of the design: FL's own locality (EC4); a technique only named in the abstract or introduction; GAN noise
+# that the authors equate with the DP already recorded (counted once); a gossip update, identity authentication or feature down-sampling
+# (V129, the third read as Dr Rathore: the count of designs combining two or more techniques had counted these)
 mechanisms_used = lambda sh: {m for m in L(sh, 'P2', 'mechanisms') if not (str(m).startswith('other:') and NOT_MECHANISM.search(str(m)))}
 DP_LAW = re.compile(r'\bGDPR\b|General Data Protection|\bCCPA\b|\bCPRA\b|\bHIPAA\b|\bPIPL\b|\bPIPEDA\b|\bLGPD\b|\bPDPA\b|\bEDPB\b|data protection', re.I)
 IS_OTHER = lambda x: str(x) == 'other' or str(x).startswith('other:')     # not 'other-participants' (claims audit V38)
@@ -164,6 +168,9 @@ def stats(S, fin):
     s['hid_ledger_nodes'] = sum(1 for sh in prim.values() if hides_updates_from(sh, 'ledger-nodes'))
     s['hid_external_attacker'] = sum(1 for sh in prim.values() if hides_updates_from(sh, 'external-attacker'))
     s['mech_two_or_more'] = sum(len(mechanisms_used(sh) - {'encryption-in-transit-only', 'pseudonyms-anonymity'}) >= 2 for sh in prim.values())
+    # V129: the same count over the categories of Fig. 8(a) only (the techniques recorded under 'other' left out), which the text gives beside it
+    s['techniques_two_or_more_listed'] = sum(len({m for m in mechanisms_used(sh) if not IS_OTHER(m)} - {'encryption-in-transit-only', 'pseudonyms-anonymity'}) >= 2
+                                       for sh in prim.values())
     count('ledger', prim, 'P3', 'ledger')
     count('platform', prim, 'P3', 'platform')
     count('cons', prim, 'P3', 'consensus')
@@ -174,8 +181,10 @@ def stats(S, fin):
     count('sees', prim, 'P4', 'checker_sees_update')
     s['zk_used'] = sum(V(sh, 'P4', 'zk_used') is True for sh in prim.values())
     s['zk_check_only'] = sum(V(sh, 'P4', 'zk_used') is True and 'ZKP' not in L(sh, 'P2', 'mechanisms') for sh in prim.values())
-    about = {'bounded', 'training', 'similarity'}                 # proofs about the update itself or the training behind it
-    s['zk_about_update'] = sum(V(sh, 'P4', 'zk_used') is True and bool(set(L(sh, 'P4', 'zk_shows')) & about) for sh in prim.values())
+    # proofs about the update itself or the training behind it, by the review's reading of each proof (ZK_RELATION, as Fig. 7 uses it);
+    # V129: the authors' own presentation (zk_shows) had counted BV-ICVs and the design of Andriambelo and Moradpoor, whose proofs concern
+    # an inference and a polynomial evaluation (the third read as Dr Rathore)
+    s['zk_about_update'] = sum(V(sh, 'P4', 'zk_used') is True and ZK_RELATION.get(k) in LEDGER_UPDATE_RELATIONS for k, sh in prim.items())
     s['zk_not_update'] = s['zk_used'] - s['zk_about_update']
     count('zkshows', {k: v for k, v in prim.items() if V(v, 'P4', 'zk_used') is True}, 'P4', 'zk_shows')
     for t in THREAT_NAME:
@@ -306,7 +315,8 @@ def cite_lists(S, fin):
 
 
 # V112: the checks recorded only as "other" (P4 checked), named in Table III from the records' own words
-OTHER_CHECKED = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity'}
+OTHER_CHECKED = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity',
+                 'N008': 'update validation (rule not stated)', 'N009': 'update validation (rule not stated)'}   # V129: N008, N009 (the fourth read)
 
 # ------------------------------------------------------------------ quality appraisal (Yes 1, Partial 0.5, No 0)
 QA_PRIMARY = [('QA1', 'Does the evaluation use named data sets?'), ('QA2', 'Is the design compared with named baselines?'),
@@ -852,7 +862,7 @@ def tables(S, fin, s, md_table):
              'measured (a study may name several settings and enablers).', ['Feature', 'Studies'], rows, widths=[34, 66])
 
     # ---- privacy mechanisms (P2), by the kind of protection they give, and what each keeps from the party that aggregates
-    KEEPS = {'Confidentiality of the update': 'the update',                      # what the aggregator cannot observe (V91: short cells)
+    KEEPS = {'Confidentiality of the update': 'the update, in the designs of the previous column',   # V129: not every design using the technique (the verification of V128)
              'Output privacy': 'nothing; noise is the only protection in {n}',
              'Unlinkability': 'the participant\'s identity, not the update',
              'Proofs that hide their witness': 'the proof\'s witness; the update only where committed or encrypted',
@@ -1028,12 +1038,13 @@ def tables(S, fin, s, md_table):
     no_comm = lambda c: ', '.join(x for x in c.split(', ') if x != 'communication network') or c   # V112: the network is not a setting of its own
     short_rows = []
     for r in rows:
-        cells = [drop_other(c) for c in r[4:]]
-        if cells[2] == 'other' and r[0][2:-1] in OTHER_CHECKED:          # V112: a check recorded only as "other" is named
-            cells[2] = OTHER_CHECKED[r[0][2:-1]]
+        raw, k = list(r[4:]), r[0][2:-1]
+        if k in OTHER_CHECKED and 'other' in raw[2].split(', '):        # V112: a check recorded as "other" is named (V129: also beside a named tag)
+            raw[2] = ', '.join(dict.fromkeys(OTHER_CHECKED[k] if x == 'other' else x for x in raw[2].split(', ')))
+        cells = [drop_other(c) for c in raw]
         short_rows.append([r[0], r[1], no_comm(r[2])] + cells)
     md_table('chars_primary', 'Characteristics of the included designs',
              ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'], short_rows, widths=[11, 6, 16, 19, 13, 19, 16],
-             note='"Attacks tested" gives the review\'s categories; "tampering" includes interference with model data in transit or on a '
-                  'server, and "Byzantine" includes Byzantine committee members or validators. Other attacks are named in the design '
-                  'paragraphs and in Table S3 of the supporting document.')   # V128: the column's categories explained (the author's fact check of 14 December 2026)
+             note='"Verification": what each design is stated to verify. "Attacks tested": the review\'s categories, where "tampering" includes '
+                  'interference with model data in transit or on a server and "Byzantine" includes committee members or validators; other '
+                  'attacks are in Table S3 of the supporting document.')   # V128: the column's categories explained (the author's fact check of 14 December 2026)

@@ -92,6 +92,8 @@ for key, val in (('gap3_c1', len(c1)), ('gap3_c2', len(c2)), ('gap3_c3', len(c3)
                  ('trusted_any_party', sum(1 for k in PRIM if any(T.O(x) not in ('none', 'not-stated') for x in tags(k, 'trusted')))),
                  ('sv_all_yes', sum(1 for k in SEC if all(tags(k, c) == ['subject'] for c in COLS))),
                  ('sv_core_and_threats', sum(1 for k in SEC if all(tags(k, c) == ['subject'] for c in COLS if c != 'regulation'))),
+                 ('sv_closest_n', max(sum(tags(k, c) == ['subject'] for c in COLS) for k in SEC)),
+                 ('sv_closest_count', (lambda m: sum(1 for k in SEC if sum(tags(k, c) == ['subject'] for c in COLS) == m))(max(sum(tags(k, c) == ['subject'] for c in COLS) for k in SEC))),
                  ('answers_total', sum(len(SH[k]['answers']) for k in SH)), ('quotes_total', sum(len(a.get('evidence') or []) for k in SH for a in SH[k]['answers'].values()))):
     if s.get(key) != val: problems.append(f'stats {key}: {s.get(key)} ≠ recount {val}')
 # years

@@ -43,6 +43,14 @@ VAGUE_PHRASE = re.compile(r'^(?:\S+ ){0,5}?(?:one|two|three|four|five|six|some|s
 ABSENCE = re.compile(r'(?:does|do|did) not (?:state|describe|specify|name|report)|\bnot stated\b|\bnot specified\b|\bnot described\b|\bleaves? [^.]{0,60}(?:unspecified|undescribed|unclear|open)\b|\breports? no\b|\bstates? no\b|\bdescribes? no\b|\bnames? neither\b|\bstates? neither\b')
 AMERICAN = re.compile(r'\b\w+(?:iz(?:e|es|ed|ing|ation|ations|er|ers)|yz(?:e|es|ed|ing))\b')
 NOT_AMERICAN = {'size', 'sizes', 'sized', 'seize', 'seized', 'prize', 'prizes', 'resize', 'resized', 'capsize', 'oversized', 'downsized'}
+# V129: checks learned from the reads (the rulebook .claude/skills/write-as-rathore/LESSONS.md; each finding names its lesson)
+IDIOMS = re.compile(r"\b(open to attack|by far|at the price of|did not settle|like every other|reach(?:es|ed)? the contract|asked (?:which|whether|how)|"
+                    r"would keep|what can go wrong|in the clear|noised|go wrong|does not see|do not see|(?:is|are) kept with|checks the quality|cannot be bothered|for free|under the hood|in a nutshell|"
+                    r"the bottom line|a lot of|lots of|kind of|sort of|pretty much|big deal|so-called)\b", re.I)
+ACTOR = re.compile(r"\b(?:this|the|each|a|that) (?:group|design|framework|scheme|test|study's design) (?:measured|tested|reported|states|stated|"
+                   r"observes|observed|reports|measures|tests)\b", re.I)
+UNNAMED_CITES = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|several|both)\s+(?:designs|surveys|studies)\b(?![^.]{0,60}\bthose of\b)"
+                           r"[^.]{0,80}?(?:\[\d+\]\s*){2,}")
 NUMBER = re.compile(r'(?<![A-Za-z\[-])\d[\d,.]*%?(?![A-Za-z\]])')
 NUM_EXEMPT = re.compile(r'\b(?:19|20)\d\d\b|\[\d+(?:[,–-]\s?\d+)*\]|(?:Fig|Figs|Table|Section|Sections)\.? ?[0-9IVX]+(?:-[A-G])?(?:\([a-z]\))?|\b(?:RQ|QA|SQ)\d\b|\b[56]G\b|\bB5G\b|PRISMA 2020|⟦[^⟧]*⟧')
 MARKER = re.compile(r'\s*⟦[^⟧]*⟧')
@@ -137,6 +145,19 @@ def read(md):
                     f'For instance, {lead}{sep}{fm.group(2)}')
             if n > 60:
                 add('manner', f'{n} words; split where the sentence carries two claims')
+            enumerated = re.search(r'(?:^|[\s(:])[1-9]\)\s', plain) or re.search(r'\bin the (?:second|third)\b', plain, re.I) or \
+                (':' in plain and ';' in plain and plain.index(':') < plain.index(';') and re.search(r';\s+and\s', plain))   # a list after a colon
+            if not enumerated and (plain.count(';') >= 2 or (plain.count(';') == 1 and n > 45)):
+                add('manner', 'L03: clauses joined by semicolons; one claim per sentence')
+            REL = r',\s+which\b(?!\s+(?:data|part(?:y|ies)|attacks?|designs?|threats?|stud(?:y|ies)|surveys?|ones?|of)\b)'   # not "which data …"
+            if len(re.findall(REL, plain)) >= 2 or re.search(REL + r'[^.]{0,80}\band which\b(?!\s+(?:data|part(?:y|ies)|attacks?|threats?)\b)', plain):
+                add('clarity', 'L01: two "which" clauses; check what each attaches to, or restructure')
+            for w in {m.group(0) for m in IDIOMS.finditer(plain)}:
+                add('register', f'L05: idiom or conversational phrase "{w}" (see the rulebook for the academic form)')
+            if ACTOR.search(plain):
+                add('precision', 'L13: a group, design, framework or test as the actor; its authors or its parties act')
+            if UNNAMED_CITES.search(plain):
+                add('clarity', 'L07: studies cited by number only; name them by their authors ("those of X et al. [n] and Y et al. [m]")')
             nums = NUMBER.findall(NUM_EXEMPT.sub(' ', plain))
             if len(nums) >= 4:
                 add('precision', f'{len(nums)} numbers in one sentence; leave the counts to a table or figure and state what they mean')

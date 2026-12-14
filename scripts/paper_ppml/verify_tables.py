@@ -95,7 +95,8 @@ ZK_RELATION, BYZ_CONSENSUS, NOT_DESCRIBED = _D.ZK_RELATION, set(_D.BYZ_CONSENSUS
 CLASS_OVERRIDE, NOT_CONTENT, BAND, OTHER_A = _D.CHECK_CLASS_OVERRIDE, set(_D.LEDGER_CHECK_NOT_CONTENT), _D.EDPB_BAND, _D.OTHER_ON_CHAIN_A
 NOISED = set(_D.NOISED_BEFORE_AGGREGATOR)                             # noise added before the update reaches anyone (P2 words)
 CONFID = {'HE', 'SMPC', 'secret-sharing', 'masking-secure-aggregation', 'TEE', 'functional-encryption'}
-NOT_MECHANISM = re.compile(r'data locality|instead of raw data|abstract only|named only', re.I)
+NOT_MECHANISM = re.compile(r'data locality|instead of raw data|abstract only|named only|introduction only|GAN-generated|gossip|'
+                           r'identity authentication|downsampled trend', re.I)   # V129: what the review counts as a privacy technique (Section IV-C)
 
 
 def threats(k, field):
@@ -644,7 +645,7 @@ def expected(key):
         return sum(one(k, 'P4', 'checker_sees_update') != 'no-check' for k in P)
     if key == 'mech_two_or_more':          # FL's own data locality and pseudonyms are not counted as privacy mechanisms
         return sum(len({m for m in vals(k, 'P2', 'mechanisms') if m not in ('encryption-in-transit-only', 'pseudonyms-anonymity')
-                        and not (m.startswith('other:') and re.search(r'data locality|instead of raw data|abstract only|named only', m, re.I))}) >= 2 for k in P)
+                        and not (m.startswith('other:') and NOT_MECHANISM.search(m))}) >= 2 for k in P)
     if pre == 'claimed':
         return sum(tag() in vals(k, 'P5', 'claimed') for k in P)
     if pre == 'tested':                    # tested among those that claim it
@@ -797,7 +798,8 @@ def check_years_v68():
         report('Fig years', name, [int(v) for v in vals_], [sum(1 for k in SH if want[name](k, int(y))) for y in ys])
 
 
-OTHER_CHECKED_LABEL = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity'}   # V112, presentation only
+OTHER_CHECKED_LABEL = {'n2721': 'correct inference', 'r0159': 'update validation (rule not stated)', 'r0202': 'prediction integrity',
+                       'N008': 'update validation (rule not stated)', 'N009': 'update validation (rule not stated)'}   # V129   # V112, presentation only
 
 
 def check_chars():
@@ -824,8 +826,9 @@ def check_chars():
             if key == 'chars_primary':
                 want = want[:2] + [bare(c) for c in want[3:]]
                 want[1] = ', '.join(x for x in want[1].split(', ') if x != 'communication network') or want[1]     # V112
-                if want[4] == 'other' and k in OTHER_CHECKED_LABEL:      # V112: named in Table III
-                    want[4] = OTHER_CHECKED_LABEL[k]
+                full = lab(vals(k, 'P4', 'checked')).split(', ')
+                if k in OTHER_CHECKED_LABEL and 'other' in full:      # V112: named in Table III (V129: also beside a named tag)
+                    want[4] = ', '.join(dict.fromkeys(OTHER_CHECKED_LABEL[k] if x == 'other' else x for x in full))
             report(key, k, r[1:], want)
         report(key, 'columns', head, ['Study', 'Year', 'Setting', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'] if key == 'chars_primary'
                else ['Study', 'Year', 'Setting', 'Enabler', 'Privacy', 'Ledger', 'Verification', 'Attacks tested'])

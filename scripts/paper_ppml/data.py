@@ -333,7 +333,7 @@ def declaration_tables():
         ['Use of generative AI', 'Claude (Anthropic), used through Claude Code, versions 2.1.283 to 2.1.346 (https://code.claude.com), with the '
                                  'models Claude Opus 5.5, Claude Opus 4.8, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Fable 5.2. {{TAB:ai_use}} lists its uses and the verification applied to them.'],
         ['Registration and protocol', 'Registration: TBD. The protocol, search strings and eligibility criteria, with every '
-                                      'refinement, are kept with the review records.'],
+                                      'refinement, are retained with the review records.'],
         ['Data availability', 'The search strings and their provenance, the screening and eligibility decisions, the extraction records, '
                               'and the scripts that compute every count, table and figure are maintained at <https://github.com/shakir1311/ppml-ngiot-review-tools> and archived at Zenodo under the MIT licence (DOI of all versions: <https://doi.org/10.5281/zenodo.23895401>, which resolves to the latest version). The quotations of the papers and the database '
                               'exports are not redistributed, in accordance with the publishers\' terms, and are available on request.'],
